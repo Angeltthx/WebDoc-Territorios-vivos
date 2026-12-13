@@ -1,0 +1,62 @@
+/* ───────── 1 · Portada ───────── */
+.screen--welcome { display: grid; place-items: center; }
+.welcome { text-align: center; animation: rise 1.4s var(--ease) 0.2s both; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35); }
+/* «Escucha la bienvenida de Chachita»: bajo el logo, bien visible (el navegador no deja que la voz suene sola y la
+   gente sin contexto se la saltaba). Un círculo con el parlante que palpita, y el texto al lado. */
+.listen {
+  margin: 40px auto 0; display: inline-flex; align-items: center; gap: 14px; padding: 10px 22px 10px 10px; min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; background: rgba(6, 18, 14, 0.42); backdrop-filter: blur(8px);
+  color: #fff; text-align: left; text-shadow: none; transition: background 0.25s, border-color 0.25s;
+  animation: fade 1s ease 1s both;
+}
+.listen:hover { background: rgba(6, 18, 14, 0.62); border-color: var(--gold); }
+.listen__icon { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--gold); color: var(--forest); }
+.listen__icon svg { width: 20px; height: 20px; }
+/* Mientras no se ha escuchado, un anillo crece desde el círculo y se apaga: llama sin estorbar. */
+.listen--idle .listen__icon::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--gold);
+  animation: listen-ring 2.2s ease-out 2s infinite; opacity: 0;
+}
+@keyframes listen-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.7); opacity: 0; } }
+.listen__text { display: grid; gap: 1px; }
+.listen__text strong { font: 600 15px/1.25 var(--sans); }
+.listen__text small { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; }
+.listen__touch { display: none; }
+/* Hablando: cuatro barras que suben y bajan. */
+.listen__bars { display: flex; align-items: center; gap: 3px; height: 18px; }
+.listen__bars i { display: block; width: 3px; height: 100%; border-radius: 2px; background: currentColor; animation: listen-bar 0.9s ease-in-out infinite; }
+.listen__bars i:nth-child(2) { animation-delay: -0.3s; }
+.listen__bars i:nth-child(3) { animation-delay: -0.6s; }
+.listen__bars i:nth-child(4) { animation-delay: -0.45s; }
+@keyframes listen-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+@media (hover: none) and (pointer: coarse) {
+  .listen__desk { display: none; }
+  .listen__touch { display: inline; }
+}
+/* En el celular, sin tocar los botones de sonido y redes de la derecha. */
+@media (max-width: 640px) {
+  .listen { margin-top: 28px; max-width: calc(100vw - 112px); gap: 10px; padding: 8px 16px 8px 8px; }
+  .listen__icon { width: 38px; height: 38px; }
+  .listen__text strong { font-size: 14px; }
+  .listen__text small { font-size: 11px; letter-spacing: 0.1em; }
+}
+/* «Comenzar el viaje»: aparece apenas Chachita deja de hablar (ver Welcome), más grande y pasando del blanco al
+   amarillo y de vuelta, con la flecha meciéndose (pedido del cliente, 09/11/2026). Un poco más pequeño el 12/11/2026. */
+.welcome__start {
+  position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; right: 0; display: grid; justify-items: center;
+  opacity: 0; visibility: hidden; translate: 0 10px; transition: opacity 0.9s var(--ease), translate 1s var(--ease), visibility 0s 0.9s;
+}
+.welcome__start.is-ready { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+.start-btn {
+  display: grid; justify-items: center; gap: 4px; border: 0; background: none; padding: 10px 22px; min-height: 44px;
+  font-size: clamp(14px, 1.3vw, 16px); font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6); animation: start-glow 2.4s ease-in-out infinite;
+}
+.start-btn svg { width: 22px; height: 22px; animation: bob 1.4s ease-in-out infinite; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55)); }
+.start-btn:hover { color: var(--gold); animation: none; }
+@keyframes start-glow { 0%, 100% { color: #fff; } 50% { color: var(--gold); } }
+
+/* Celular acostado: poca altura. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .listen { margin-top: 16px; }
+}

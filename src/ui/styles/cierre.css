@@ -1,0 +1,13 @@
+/* ───────── 20 · Cierre ───────── */
+/* El cierre es el mapa 3D (desde el planeta). Dentro del recorrido ocupa su página en vez de toda la ventana. */
+.screen--closing { background: #03060c; }
+/* Mientras no se juegue con el planeta, deslizar el dedo en vertical mueve la página (para volver a la historia). */
+.map-screen--embedded:not(.is-engaged) .globe-stage, .map-screen--embedded:not(.is-engaged) .globe-stage canvas { touch-action: pan-y; }
+/* Llegada suave: la espera es el mismo espacio oscuro del planeta, no un fondo de color. */
+.screen--closing .map-loading, .map-screen--embedded .map-loading { background: linear-gradient(#03060c, #040912 55%, #020409); font-size: clamp(15px, 1.8vw, 20px); opacity: 0.85; }
+.screen--closing .map-loading, .map-screen.map-screen--embedded, .map-screen--embedded .map-loading, .map-screen--embedded .map-lost { position: absolute; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent; font-size: 13px; font-weight: 500; transition: transform 0.2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn--dark { background: #3c3a37; color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+.btn--light { background: #fff; color: #1d2320; font-weight: 600; }
+

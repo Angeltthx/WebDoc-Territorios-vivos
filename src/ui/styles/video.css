@@ -1,0 +1,127 @@
+/* ───────── Video ───────── */
+.video { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; padding: 0 20px; }
+.play { width: 84px; height: 84px; border-radius: 50%; border: 1.5px solid #fff; background: none; display: grid; place-items: center; transition: transform 0.3s var(--ease), background 0.3s; }
+.play--on-image { background: rgba(0, 0, 0, 0.28); border-color: rgba(255, 255, 255, 0.9); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.35); }
+.play svg { margin-left: 4px; }
+.play:hover { transform: scale(1.08); background: rgba(255, 255, 255, 0.12); }
+.video__title { font-size: 15px; }
+.video__bar { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); position: absolute; left: 60px; right: 60px; bottom: 96px; display: flex; align-items: center; gap: 18px; font-size: 12px; }
+.video__pause { font-size: 16px; letter-spacing: -2px; }
+.video__track { flex: 1; height: 3px; background: rgba(255, 255, 255, 0.35); border-radius: 3px; }
+.video__track span { display: block; height: 100%; background: #fff; border-radius: 3px; }
+.video__time { font-variant-numeric: tabular-nums; }
+
+/* Video de HISTORIA en streaming: a pantalla completa, sin filtro de color. */
+.story { position: absolute; inset: 0; background: #000; }
+.story__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.story.is-started .story__video { object-fit: contain; cursor: pointer; }
+.story:fullscreen .story__video { object-fit: contain; }
+.story__title { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75); font-size: 16px; letter-spacing: 0.04em; }
+.story__spinner { position: absolute; left: 50%; top: 50%; margin: -9px 0 0 -9px; }
+/* Controles del video: en pausa quedan sobre las pestañas; al reproducir, las pestañas y el rótulo
+   salen de la pantalla y los controles bajan a su lugar. Sin movimiento, se oculta todo (modo cine). */
+.story .story__controls {
+  width: min(640px, calc(100vw - 150px)); /* libre de los botones laterales */
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 58px);
+  animation: controls-in 0.5s var(--ease) both;
+  transition: bottom 0.55s var(--ease), opacity 0.4s ease;
+}
+@keyframes controls-in { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.story.is-playing .story__controls, .story:fullscreen .story__controls { bottom: max(18px, env(safe-area-inset-bottom)); }
+.story.is-idle { cursor: none; }
+/* Tráiler historia: el video en un recuadro sobre el fondo de la galería, con el aviso del estreno debajo. */
+.trailer { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: clamp(14px, 2.4vh, 24px); padding: 76px 20px 150px; }
+.trailer__frame {
+  position: relative; isolation: isolate; overflow: hidden; width: min(880px, 100%, calc((100vh - 330px) * 16 / 9)); aspect-ratio: 16 / 9;
+  border-radius: 10px; background: #000; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+.trailer__frame:fullscreen { border-radius: 0; }
+/* Con la sinopsis del documental (09/11/2026, rediseñado el mismo día a pedido de Carolina: el video más grande y la
+   sinopsis bien puesta). Angosto: el video y, debajo, la sinopsis y el aviso, centrados. Ancho: ver más abajo. */
+.trailer--synopsis { gap: clamp(12px, 2vh, 20px); }
+.trailer--synopsis .trailer__frame { width: min(920px, 100%, calc((100dvh - 440px) * 16 / 9)); }
+.trailer__about { max-width: 680px; display: grid; gap: clamp(12px, 2vh, 18px); text-align: center; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6); }
+.synopsis { display: grid; justify-items: center; gap: 4px; }
+.synopsis__eyebrow { margin: 0; font: 600 11px var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+.synopsis__title {
+  margin: 0 0 4px; font: 400 clamp(20px, 2vw, 26px)/1.15 'Fraunces', var(--serif); font-variation-settings: 'opsz' 72, 'SOFT' 100;
+  letter-spacing: -0.01em;
+}
+.synopsis__lead {
+  margin: 0; font-size: clamp(13.5px, 1.15vw, 15px); line-height: 1.6; color: rgba(255, 255, 255, 0.9);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.synopsis__more {
+  margin-top: 2px; padding: 6px 0; min-height: 36px; border: 0; background: none; color: var(--gold); cursor: pointer;
+  font: 600 11.5px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; text-shadow: inherit; transition: color 0.2s;
+}
+.synopsis__more span { display: inline-block; margin-left: 4px; transition: transform 0.25s var(--ease); }
+.synopsis__more:hover { color: #fff; }
+.synopsis__more:hover span { transform: translateX(4px); }
+/* El aviso del estreno: separado por una línea fina, con el proyector en dorado. */
+.trailer__about .trailer__note {
+  display: flex; align-items: flex-start; gap: 12px; max-width: none; padding-top: clamp(12px, 2vh, 16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.2); text-align: left;
+}
+.trailer__about .trailer__note p { margin: 0; text-align: left; font-size: clamp(12.5px, 1vw, 13.5px); line-height: 1.55; color: rgba(255, 255, 255, 0.82); }
+.trailer__note-icon { flex: none; margin-top: 1px; color: var(--gold); }
+/* Ancho y acostado: el video grande a la izquierda y, a la derecha, una columna con la sinopsis y el aviso, con un
+   filo dorado. */
+@media (min-width: 1000px) and (min-aspect-ratio: 4 / 3) {
+  .trailer--synopsis {
+    grid-template-columns: auto minmax(260px, 340px); align-content: center; justify-content: center; align-items: center;
+    column-gap: clamp(28px, 3.4vw, 56px); padding: 84px clamp(24px, 3.4vw, 56px) 150px;
+  }
+  .trailer--synopsis .trailer__frame { width: min(calc(100vw - 520px), calc((100dvh - 250px) * 16 / 9)); }
+  .trailer__about { text-align: left; padding-left: clamp(20px, 2vw, 28px); border-left: 1px solid rgba(232, 187, 82, 0.55); }
+  .synopsis { justify-items: start; }
+  .synopsis__lead { -webkit-line-clamp: 6; line-clamp: 6; }
+}
+.trailer__frame .story__title { font-size: 14px; }
+.trailer__frame .play-hint { display: none; }
+/* YouTube: su reproductor ocupa el recuadro al presionar el video; antes, nuestra imagen de espera. */
+.yt__slot, .yt__slot > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.yt:not(.is-started) .yt__slot { visibility: hidden; }
+.yt .notice a { color: inherit; }
+.trailer__frame .story .story__controls { width: calc(100% - 24px); bottom: 12px; }
+.trailer__note { display: flex; align-items: flex-start; justify-content: center; gap: 12px; margin: 0; max-width: 680px; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6); }
+.trailer__note p { margin: 0; text-align: center; font-size: clamp(13px, 1.25vw, 15.5px); line-height: 1.6; }
+@media (max-width: 640px) {
+  .trailer { padding: 70px 16px 140px; }
+  .trailer__frame, .trailer--synopsis .trailer__frame { width: 100%; }
+  .synopsis__lead { font-size: 13.5px; -webkit-line-clamp: 3; line-clamp: 3; }
+  .synopsis__title { font-size: 19px; }
+  .synopsis__more { min-height: 44px; }
+  .trailer__about .trailer__note p { font-size: 12.5px; line-height: 1.45; }
+  .trailer__note { padding: 0 4px; }
+  .trailer__note p { font-size: 14px; line-height: 1.55; }
+}
+.story.is-idle .story__controls { opacity: 0; pointer-events: none; }
+.screen .topbar, .screen .page-foot { transition: opacity 0.45s ease, transform 0.55s var(--ease); }
+.screen:has(.story.is-playing) .page-foot { opacity: 0; transform: translateY(100%); pointer-events: none; }
+.screen:has(.story.is-playing) .page-foot > * { pointer-events: none; }
+.screen:has(.story.is-playing) .topbar { opacity: 0; transform: translateY(-100%); }
+.screen:has(.story.is-playing) .topbar > * { pointer-events: none; }
+.dock, .menu-btn { transition: opacity 0.45s ease; }
+body:has(.stack-page.is-active .story.is-idle) .dock,
+body:has(.stack-page.is-active .story.is-idle) .menu-btn,
+body:has(.stack-page.is-active .story.is-idle) .credit-mark { opacity: 0; pointer-events: none; }
+
+/* Celular de pie. */
+@media (max-width: 640px) {
+  .video__bar { left: 20px; right: 20px; bottom: 120px; }
+  .story .story__controls { width: calc(100vw - 24px); gap: 4px; padding: 4px 6px; }
+}
+/* Celular acostado: el video tan grande como quepa, sin el resumen de la sinopsis ni el aviso del estreno. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .trailer { padding-top: 60px; padding-bottom: 70px; }
+  .trailer__frame, .trailer--synopsis .trailer__frame { width: min(880px, 100%, calc((100vh - 140px) * 16 / 9)); }
+  .trailer__note, .trailer__about .trailer__note, .synopsis__lead { display: none; }
+}
+/* Celular de pie con la marca arriba: el video empieza debajo de «Una producción de Doinmedia» (antes quedaba encima;
+   pedido de la clienta, 12/11/2026). */
+@media (max-width: 640px) and (orientation: portrait) {
+  [data-marca='arriba'] .trailer { padding-top: 104px; padding-bottom: 130px; gap: 12px; }
+  [data-marca='arriba'] .trailer--synopsis .trailer__about { gap: 10px; }
+  [data-marca='arriba'] .synopsis__lead { -webkit-line-clamp: 2; line-clamp: 2; }
+}
