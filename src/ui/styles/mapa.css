@@ -379,6 +379,12 @@
   .map-filter__opt { font-size: 11px; min-height: 40px; }
   /* Con la marca arriba a la derecha, los filtros van debajo de ella (se cruzaban; pedido del cliente, 29/10/2026). */
   [data-marca='arriba'] .map-filter { top: calc(max(14px, env(safe-area-inset-top)) + 86px); }
+  /* En el mapa del final, «Ver el planeta» y «Volver al recorrido» van uno debajo del otro, a la izquierda (en una
+     fila se montaban entre sí y sobre la marca); los filtros bajan para dejarles su sitio. */
+  .stack-page .map-screen .topbar__right { flex-direction: column; align-items: flex-start; gap: 0; }
+  .map-screen--embedded .map-filter { top: calc(max(14px, env(safe-area-inset-top)) + 118px); }
+  /* «Aún no hay historias»: en dos líneas si hace falta, encima de la ayuda para moverse. */
+  .map-filter__empty { left: 16px; right: 16px; bottom: 150px; width: auto; max-width: none; transform: none; font-size: 13px; }
 }
 @media (min-width: 641px) {
   .map-screen--embedded .map-filter { left: 76px; }
