@@ -580,6 +580,8 @@ export interface MapSceneHandle {
   setFilter: (filter: SpotFilter) => void;
   /** Cuántas historias hay en el mapa. */
   storyCount: number;
+  /** Abre la primera historia de la gente (la cámara va hasta ella). Falso si no hay ninguna. */
+  showStory: () => boolean;
   /** Un elemento que sigue en pantalla a la historia abierta: recibe su posición en `--sx` / `--sy` (px). */
   track: (el: HTMLElement | null) => void;
   dispose: () => void;
@@ -1611,6 +1613,13 @@ export async function createMapScene(host: HTMLElement, { onSelect, onInteract, 
       if (open && (f === 'lugares' ? !!open.point.story : f === 'historias' ? !open.point.story : false)) selectSpot(null);
     },
     storyCount: spots.filter((s) => s.point.story).length,
+    showStory: () => {
+      // Primero las que contó la gente; la de prueba (?punto=), solo si no hay otra.
+      const story = spots.find((s) => s.point.tale) ?? spots.find((s) => s.point.story);
+      if (!story) return false;
+      selectSpot(story.point.id);
+      return true;
+    },
     track: (el) => {
       tracked = el;
     },

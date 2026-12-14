@@ -32,6 +32,7 @@ const INVITE_SEEN = 'mapa-invitacion-vista';
 /** El tutorial (ver Coach): el del planeta y el de la costa se ven una vez cada uno. */
 const COACH_GLOBE = 'mapa-tutorial-planeta';
 const COACH_COAST = 'mapa-tutorial-costa';
+const COACH_STORIES = 'mapa-tutorial-historias';
 const seen = (key: string) => {
   try {
     return !!localStorage.getItem(key);
@@ -58,6 +59,20 @@ const COAST_STEPS: CoachStep[] = [
   { target: '.map-planet', title: 'Volver al planeta', text: 'Cuando quieras, vuelve a ver el planeta. También puedes alejarte hasta salir de la costa.' },
 ];
 const FILTER_KEY = 'mapa-filtro';
+/** La primera vez que se escogen «Historias»: la cámara va a una y se explica qué es y que cada quien puede contar la suya. */
+const STORY_STEPS: CoachStep[] = [
+  {
+    target: '.tale__paper, .map-card--spot',
+    title: 'Una historia de alguien de aquí',
+    text: 'Los puntos dorados son historias que contaron personas que viven en el Chocó o pasaron por él: algo que vivieron, a veces con fotos, videos o su voz. Esta es una de ellas.',
+  },
+  {
+    target: '.map-tool--historia',
+    title: 'Cuenta la tuya',
+    text: 'Tú también puedes contar algo que viviste en el Chocó, escrito o con tu voz. Cuando el equipo la revise, aparecerá en el mapa, en su lugar.',
+  },
+];
+
 const FILTERS: [SpotFilter, string][] = [['todo', 'Todo'], ['lugares', 'Lugares'], ['historias', 'Historias']];
 const SPOT_KIND: Record<ChocoPoint['kind'], string> = {
   municipio: 'Municipio', corregimiento: 'Corregimiento', parque: 'Parque nacional', cerro: 'Cerro', playa: 'Playa', cabo: 'Cabo',
@@ -313,7 +328,7 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
   const onMap = phase === 'map';
   const screen = useRef<HTMLDivElement>(null);
   // El tutorial: en el planeta, cuando ya se asentó y su página es la visible; en la costa, al llegar. Una vez cada uno.
-  const [coach, setCoach] = useState<'planeta' | 'costa' | null>(null);
+  const [coach, setCoach] = useState<'planeta' | 'costa' | 'historias' | null>(null);
   useEffect(() => {
     if (phase !== 'globe' || !active || arriving || seen(COACH_GLOBE)) return;
     const t = setTimeout(() => setCoach('planeta'), 700);
@@ -333,10 +348,20 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
   }, [active]);
   const endCoach = useCallback(() => {
     setCoach((c) => {
-      if (c) markSeen(c === 'planeta' ? COACH_GLOBE : COACH_COAST);
+      if (c) markSeen(c === 'planeta' ? COACH_GLOBE : c === 'costa' ? COACH_COAST : COACH_STORIES);
       return null;
     });
   }, []);
+  /** «Historias» escogido a mano: la primera vez, la cámara va a una historia y el paso a paso la explica. */
+  const storyTour = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const pickFilter = (id: SpotFilter) => {
+    setFilter(id);
+    if (id !== 'historias' || coach || seen(COACH_STORIES) || !handle.current?.showStory()) return;
+    // Que la cámara llegue y la ficha se abra antes de alumbrarla.
+    clearTimeout(storyTour.current);
+    storyTour.current = setTimeout(() => setCoach('historias'), 1300);
+  };
+  useEffect(() => () => clearTimeout(storyTour.current), []);
   const trackTale = useCallback((el: HTMLElement | null) => handle.current?.track(el), []);
   const closeSpot = useCallback(() => handle.current?.select(null), []);
   const closePanel = () => setPanel(null);
@@ -397,7 +422,8 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
             {onBack ? (
               // La misma flecha de «Sigue navegando» del recorrido, hacia arriba.
               <button type="button" className="ghost-link ghost-link--back" onClick={onBack}>
-                <Arrow dir="up" /> Volver al recorrido
+                {/* En los celulares más angostos queda solo «Volver» (ver mapa.css). */}
+                <Arrow dir="up" /> Volver<span className="ghost-link__more"> al recorrido</span>
               </button>
             ) : (
               <Link className="ghost-link" to="/">
@@ -468,7 +494,7 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
               <button
                 key={id}
                 type="button"
-                className={`tab map-tool${panel === id ? ' is-active' : ''}`}
+                className={`tab map-tool map-tool--${id}${panel === id ? ' is-active' : ''}`}
                 onClick={(e) => {
                   const b = e.currentTarget.getBoundingClientRect();
                   const host = e.currentTarget.closest('.map-screen')!.getBoundingClientRect();
@@ -510,7 +536,7 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
                 role="radio"
                 aria-checked={filter === id}
                 className={`tab map-filter__opt map-filter__opt--${id}${filter === id ? ' is-active' : ''}`}
-                onClick={() => setFilter(id)}
+                onClick={() => pickFilter(id)}
               >
                 {id !== 'todo' && <span className="map-filter__dot" aria-hidden="true" />}
                 {label}
@@ -535,6 +561,7 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
       )}
       {coach === 'planeta' && phase === 'globe' && <Coach key="planeta" steps={GLOBE_STEPS} host={screen} onDone={endCoach} />}
       {coach === 'costa' && onMap && !panel && <Coach key="costa" steps={COAST_STEPS} host={screen} onDone={endCoach} finish="Explorar" />}
+      {coach === 'historias' && onMap && !panel && <Coach key="historias" steps={STORY_STEPS} host={screen} onDone={endCoach} finish="Entendido" />}
       {onMap && panel === 'historia' && <StoryForm onClose={closePanel} origin={origin} />}
       {onMap && panel === 'tienda' && <Shop onClose={closePanel} origin={origin} />}
     </div>

@@ -53,7 +53,7 @@
 .map-screen::before { top: 0; height: 130px; background: linear-gradient(rgba(40, 22, 40, 0.4), rgba(40, 22, 40, 0.12) 60%, transparent); }
 .map-screen::after { bottom: 0; height: 120px; background: linear-gradient(transparent, rgba(20, 24, 44, 0.45)); opacity: 0; }
 .map-screen.is-map::after { opacity: 1; }
-.map-screen .topbar .ghost-link span { font-size: 14px; }
+.map-screen .topbar .ghost-link span[aria-hidden] { font-size: 14px; }
 
 /* Ficha del lugar o del animal elegido: como las citas del webdoc, texto blanco directo sobre la escena (con su
    sombra y un velo oscuro muy suave detrás para que se lea), sin tarjeta. */
@@ -364,8 +364,10 @@
 }
 .map-filter__opt--historias.is-active::after { background: var(--gold); }
 .map-filter__empty {
-  position: absolute; z-index: 6; left: 50%; bottom: 96px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px);
-  margin: 0; font: italic 14px var(--sans); text-align: center; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); animation: rise 0.4s var(--ease) both;
+  /* Centrado con `translate`, no con `transform`: la animación de entrada usa `transform` y lo borraba (el texto quedaba
+     corrido media pantalla a la derecha y, en el celular, cortado). */
+  position: absolute; z-index: 6; left: 50%; bottom: 96px; translate: -50% 0; width: max-content; max-width: calc(100vw - 32px);
+  margin: 0; font: italic 14px var(--sans); text-align: center; text-wrap: balance; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); animation: rise 0.4s var(--ease) both;
 }
 .map-filter__cta {
   border: 0; padding: 0; background: none; color: var(--gold); font: inherit; font-style: normal; font-weight: 600;
@@ -379,6 +381,22 @@
   .map-filter__opt { font-size: 11px; min-height: 40px; }
   /* Con la marca arriba a la derecha, los filtros van debajo de ella (se cruzaban; pedido del cliente, 29/10/2026). */
   [data-marca='arriba'] .map-filter { top: calc(max(14px, env(safe-area-inset-top)) + 86px); }
+  /* En el mapa del final, «Ver el planeta» y «Volver al recorrido» van uno debajo del otro, a la izquierda, a la altura
+     de los botones redondos y con letra pequeña (en una fila se montaban entre sí y sobre la marca). El rótulo del
+     mapa no se ve en el celular: van como en la bienvenida. */
+  .stack-page .map-screen .topbar__right {
+    top: max(14px, env(safe-area-inset-top)); height: 44px; max-width: calc(100vw - 232px);
+    flex-direction: column; align-items: flex-start; justify-content: center; gap: 0;
+  }
+  .stack-page .map-screen .topbar__right .ghost-link {
+    min-height: 0; padding: 3px 0; font-size: 9px; letter-spacing: 0.08em; line-height: 1.35; white-space: nowrap;
+  }
+  .stack-page .map-screen .topbar .ghost-link span[aria-hidden], .stack-page .map-screen .topbar .ghost-link svg { font-size: 10px; width: 10px; height: 10px; }
+  /* «Aún no hay historias»: encima de la ayuda para moverse (en dos líneas si hace falta). */
+  .map-filter__empty { bottom: 150px; font-size: 13px; }
+}
+@media (max-width: 374px) {
+  .stack-page .map-screen .ghost-link__more { display: none; }
 }
 @media (min-width: 641px) {
   .map-screen--embedded .map-filter { left: 76px; }
