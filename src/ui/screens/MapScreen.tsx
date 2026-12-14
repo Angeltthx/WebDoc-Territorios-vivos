@@ -422,7 +422,8 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
             {onBack ? (
               // La misma flecha de «Sigue navegando» del recorrido, hacia arriba.
               <button type="button" className="ghost-link ghost-link--back" onClick={onBack}>
-                <Arrow dir="up" /> Volver al recorrido
+                {/* En los celulares más angostos queda solo «Volver» (ver mapa.css). */}
+                <Arrow dir="up" /> Volver<span className="ghost-link__more"> al recorrido</span>
               </button>
             ) : (
               <Link className="ghost-link" to="/">
