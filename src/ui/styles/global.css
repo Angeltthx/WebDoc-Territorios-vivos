@@ -1565,8 +1565,10 @@ img.media-img:not(.is-loaded) { opacity: 0; }
 }
 .map-filter__opt--historias.is-active::after { background: var(--gold); }
 .map-filter__empty {
-  position: absolute; z-index: 6; left: 50%; bottom: 96px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px);
-  margin: 0; font: italic 14px var(--sans); text-align: center; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); animation: rise 0.4s var(--ease) both;
+  /* Centrado con `translate`, no con `transform`: la animación de entrada usa `transform` y lo borraba (el texto quedaba
+     corrido media pantalla a la derecha y, en el celular, cortado). */
+  position: absolute; z-index: 6; left: 50%; bottom: 96px; translate: -50% 0; width: max-content; max-width: calc(100vw - 32px);
+  margin: 0; font: italic 14px var(--sans); text-align: center; text-wrap: balance; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); animation: rise 0.4s var(--ease) both;
 }
 .map-filter__cta {
   border: 0; padding: 0; background: none; color: var(--gold); font: inherit; font-style: normal; font-weight: 600;
@@ -1580,6 +1582,8 @@ img.media-img:not(.is-loaded) { opacity: 0; }
   .map-filter__opt { font-size: 11px; min-height: 40px; }
   /* Con la marca arriba a la derecha, los filtros van debajo de ella (se cruzaban; pedido del cliente, 29/10/2026). */
   [data-marca='arriba'] .map-filter { top: calc(max(14px, env(safe-area-inset-top)) + 86px); }
+  /* «Aún no hay historias»: encima de la ayuda para moverse (en dos líneas si hace falta). */
+  .map-filter__empty { bottom: 150px; font-size: 13px; }
 }
 @media (min-width: 641px) {
   .map-screen--embedded .map-filter { left: 76px; }
