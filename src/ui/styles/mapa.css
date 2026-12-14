@@ -1,0 +1,398 @@
+/* ───────── Mapa 3D de prueba (/mapa) ─────────
+   Todo con el lenguaje del afiche: tintas planas, sin vidrio ni desenfoque. Pueblos en píldora crema con borde
+   oscuro y letra serif verde; sitios en etiqueta rosada con filete blanco; fauna en el rótulo azul de dos franjas
+   (nombre común arriba, nombre científico en cursiva abajo). */
+.map-screen {
+  --p-cream: #fdf6e3; --p-ink: #1f4a35; --p-line: #173628; --p-pink: #e2456f; --p-sky: #6b97cd; --p-navy: #3e6197;
+  --p-drop: 0 3px 0 rgba(15, 40, 30, 0.38);
+  position: fixed; inset: 0; overflow: hidden; background: #f0b08c;
+}
+.map-stage { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.map-stage:active { cursor: grabbing; }
+.map-stage canvas { display: block; }
+.map-labels { position: absolute; inset: 0; pointer-events: none; }
+.map-label {
+  pointer-events: auto; border: 0; white-space: nowrap; line-height: 1.15; cursor: pointer;
+  transition: opacity 0.35s, translate 0.25s var(--ease), background 0.25s, color 0.25s;
+}
+.map-label--town {
+  padding: 4px 15px 5px; border: 2px solid var(--p-line); border-radius: 999px; background: var(--p-cream); color: var(--p-ink);
+  box-shadow: var(--p-drop); font: 700 clamp(12px, 1.25vw, 15px) var(--serif); letter-spacing: 0.16em; text-transform: uppercase;
+}
+.map-label--site {
+  padding: 4px 11px 5px; border-radius: 999px; background: var(--p-pink); color: #fff;
+  box-shadow: 0 2px 8px rgba(10, 40, 40, 0.22); font: 700 10.5px var(--serif); letter-spacing: 0.01em;
+}
+/* El renderizador de rótulos ocupa `transform`; el realce usa `translate` y `scale`. */
+.map-label--nature {
+  display: flex; flex-direction: column; align-items: stretch; padding: 0;
+  background: none; text-align: center; filter: drop-shadow(0 3px 0 rgba(15, 40, 30, 0.32));
+}
+.map-label--nature span {
+  padding: 3px 10px 2px; border-radius: 3px 3px 0 0; background: var(--p-sky); color: #fff;
+  font: 500 11px 'Fredoka', var(--sans); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.map-label--nature span:only-child { border-radius: 3px; }
+.map-label--nature em {
+  padding: 1px 10px 3px; border-radius: 0 0 3px 3px; background: var(--p-navy); color: #fff;
+  font: italic 400 10.5px var(--serif);
+}
+/* Realce: sube un poco y se oscurece. Sin `scale`: se aplicaría también a la posición que le da el renderizador de
+   rótulos (con transform) y lo correría de lado, sobre sus vecinos. */
+.map-label:hover, .map-label.is-selected { translate: 0 -3px; }
+.map-label--site.is-selected { background: #b8264e; }
+.map-label--town.is-selected { background: var(--p-pink); color: #fff; }
+.map-label--nature.is-selected span { background: var(--p-navy); }
+.map-label--nature.is-selected em { background: var(--p-line); }
+
+/* Barra superior, avisos y pueblos: los mismos del resto del webdoc (texto claro sobre la imagen, sin cajas). Una
+   sombra suave arriba y abajo, como la de las láminas, les da lectura sobre el cielo y el mar. */
+.map-screen::before, .map-screen::after {
+  content: ''; position: absolute; z-index: 4; left: 0; right: 0; pointer-events: none; transition: opacity 0.9s ease;
+}
+.map-screen::before { top: 0; height: 130px; background: linear-gradient(rgba(40, 22, 40, 0.4), rgba(40, 22, 40, 0.12) 60%, transparent); }
+.map-screen::after { bottom: 0; height: 120px; background: linear-gradient(transparent, rgba(20, 24, 44, 0.45)); opacity: 0; }
+.map-screen.is-map::after { opacity: 1; }
+.map-screen .topbar .ghost-link span { font-size: 14px; }
+
+/* Ficha del lugar o del animal elegido: como las citas del webdoc, texto blanco directo sobre la escena (con su
+   sombra y un velo oscuro muy suave detrás para que se lea), sin tarjeta. */
+.map-card {
+  position: absolute; z-index: 6; left: var(--gutter); bottom: 86px; width: max-content; max-width: min(440px, calc(100vw - 32px));
+  padding: 0 48px 0 0; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
+  animation: rise 0.6s var(--ease) both;
+}
+.map-card::before {
+  content: ''; position: absolute; z-index: -1; inset: -60px -80px -50px -120px; pointer-events: none;
+  background: radial-gradient(ellipse at 30% 60%, rgba(12, 20, 28, 0.5), rgba(12, 20, 28, 0.22) 45%, transparent 72%);
+}
+.map-card .eyebrow { font-size: 11px; letter-spacing: 0.2em; opacity: 0.85; }
+.map-card__title { margin-top: 8px; font: italic 400 clamp(28px, 3vw, 40px)/1.15 var(--sans); }
+.map-card__sci { margin-top: 4px; font: italic 15px var(--sans); opacity: 0.85; }
+.map-card__body { margin-top: 10px; font-size: 14px; }
+.map-card__handle { color: #fff; font-size: 13px; letter-spacing: 0.06em; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, 0.5); }
+.map-card__handle:hover { text-decoration-color: #fff; }
+.map-card__close {
+  position: absolute; top: -6px; right: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none;
+  color: #fff; font-size: 24px; line-height: 1; opacity: 0.8; text-shadow: inherit; transition: opacity 0.2s;
+}
+.map-card__close:hover { opacity: 1; }
+.map-card__info { margin-top: 12px; max-width: 34ch; font-size: 15px; line-height: 1.5; opacity: 0.95; }
+.map-card__back {
+  margin-top: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; border: 0; background: none;
+  color: #fff; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; text-shadow: inherit;
+}
+.map-card__back svg { width: 14px; height: 14px; }
+.map-card__back:hover { color: var(--gold); }
+
+/* Aviso mientras se arma la escena (tarda unos segundos la primera vez). */
+.map-loading {
+  position: fixed; inset: 0; z-index: 7; display: grid; place-items: center; margin: 0;
+  background: linear-gradient(#5b68a2, #f19aa8 38%, #f2ae8a 55%, #2f6f80 56%, #1d4d68);
+  font: italic 500 clamp(18px, 2.4vw, 26px) var(--serif); color: #fff; text-shadow: 0 2px 14px rgba(0, 40, 60, 0.4);
+  transition: opacity 0.8s ease, visibility 0.8s;
+}
+.map-loading.is-hidden { opacity: 0; visibility: hidden; }
+/* Si el navegador quita el 3D (equipo sin memoria): aviso amable en lugar de una pantalla en blanco. */
+.map-lost {
+  position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px;
+  background: linear-gradient(#5b68a2, #f19aa8 45%, #f2ae8a); text-align: center;
+  font: italic 500 clamp(17px, 2.2vw, 22px) var(--serif); text-shadow: 0 2px 12px rgba(40, 20, 40, 0.35);
+}
+.map-lost__hint { font: 14px var(--sans); font-style: normal; opacity: 0.9; }
+.map-lost__diag { margin-top: 18px; font: 11px var(--sans); font-style: normal; opacity: 0.7; text-shadow: none; }
+
+.map-hint {
+  position: absolute; z-index: 5; left: 50%; bottom: 64px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px);
+  font: italic 13px var(--sans); text-align: center; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); opacity: 0.92;
+  pointer-events: none; transition: opacity 0.6s ease;
+}
+.map-hint.is-hidden { opacity: 0; }
+/* Aviso al alejarse más allá del máximo: si sigue, vuelve al planeta. La línea se llena con el tirón. */
+.map-pull {
+  position: absolute; z-index: 6; left: 50%; bottom: 84px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px);
+  margin: 0; padding-bottom: 8px; font: italic 14px var(--sans); text-align: center; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  pointer-events: none; transition: opacity 0.25s ease;
+}
+.map-pull__bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #fff; transform-origin: left; transition: transform 0.15s linear;
+}
+
+.map-towns {
+  position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; justify-content: center;
+  padding: 18px var(--gutter) max(14px, env(safe-area-inset-bottom));
+}
+
+/* Dentro del recorrido, los botones de sonido y redes van a la izquierda (en computador): lo de ese lado se corre
+   para no quedar debajo. En el celular van a la derecha, a media altura, donde no tapan nada. */
+.ghost-link--back { display: inline-flex; align-items: center; gap: 6px; }
+.ghost-link--back svg { width: 14px; height: 14px; }
+@media (min-width: 641px) {
+  .map-screen--embedded .globe-title, .map-screen--embedded .map-card { left: 76px; }
+  .map-screen--embedded .map-towns { padding-left: 76px; padding-right: 76px; }
+}
+
+@media (max-width: 640px) {
+  .map-card { bottom: 70px; }
+  .map-hint { bottom: 60px; font-size: 11px; }
+  .map-screen .topbar .ghost-link { white-space: nowrap; }
+  /* El mapa suelto; el del final del recorrido usa la letra de «Ver mapa interactivo» (ver pagina.css). */
+  .map-screen:not(.map-screen--embedded) .topbar .ghost-link { letter-spacing: 0.08em; }
+  .map-label--site { font-size: 10px; }
+  .map-screen .topbar .chip { display: none; }
+}
+
+/* ───────── Planeta de entrada del mapa (arte del afiche) ───────── */
+.globe-stage {
+  position: absolute; inset: 0; z-index: 2; touch-action: none; cursor: grab;
+  /* El espacio: casi negro, con un resplandor tenue detrás del planeta y nebulosas muy suaves. Las estrellas se
+     dibujan en el lienzo y giran con el planeta. */
+  background:
+    radial-gradient(circle at 50% 52%, rgba(40, 110, 130, 0.22), transparent 42%),
+    radial-gradient(ellipse 60% 40% at 18% 22%, rgba(88, 62, 140, 0.16), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 80%, rgba(30, 90, 120, 0.14), transparent 70%),
+    linear-gradient(#03060c, #040912 55%, #020409);
+  transition: opacity 0.9s ease-in-out, visibility 0.9s;
+}
+.globe-stage canvas { display: block; }
+/* Planeta plano (versión 5): el lienzo cubre la pantalla y se pinta chico (el navegador lo agranda). */
+.flat-globe { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flat-globe__sky { position: absolute; inset: 0; background-repeat: repeat; pointer-events: none; }
+.globe-choco.flat-globe__choco { position: absolute; transform: translate(-50%, -100%); }
+.globe-stage.is-diving { cursor: default; }
+.map-screen.is-landing .globe-stage, .map-screen.is-map .globe-stage, .map-screen.is-leaving .globe-stage { opacity: 0; visibility: hidden; pointer-events: none; }
+.map-screen.is-loading .globe-stage { opacity: 0; }
+/* La primera vez: el planeta llega desde lejos (más pequeño y tenue) y se asienta despacio; el título sube después. */
+.map-screen.is-arriving .globe-stage > * { animation: globe-arrive 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.map-screen.is-arriving .globe-title { transition-delay: 0.9s; }
+@keyframes globe-arrive { from { opacity: 0; transform: scale(0.82); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .map-screen.is-arriving .globe-stage > * { animation-name: fade; animation-duration: 1s; }
+}
+.globe-labels { position: absolute; inset: 0; pointer-events: none; }
+/* Los rótulos de la costa aparecen cuando el planeta ya se fue. */
+.map-labels { transition: opacity 0.8s ease 0.6s; }
+.map-screen:not(.is-map) .map-labels { opacity: 0; transition-delay: 0s; }
+
+.globe-label {
+  white-space: nowrap; border: 0; pointer-events: none; transition: opacity 0.4s;
+  font: 700 12px var(--serif); letter-spacing: 0.14em; text-transform: uppercase;
+}
+/* Marcador del Chocó: rótulo y alfiler rosado del afiche. La punta del alfiler es el punto de anclaje sobre la costa
+   de Nuquí, así que no se mueve de ahí; solo late un aro alrededor de la punta. */
+.globe-choco {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: auto;
+  padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 0.6s ease;
+}
+.globe-choco__tag {
+  padding: 5px 14px; border-radius: 999px; background: #fdf6e3; color: #1f4a35; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  font: 700 12px var(--serif); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; transition: background 0.2s, color 0.2s;
+}
+.globe-choco__pin { display: block; width: 20px; height: 28px; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+.globe-choco__pin path { fill: #e2456f; stroke: #fff; stroke-width: 2; }
+.globe-choco__pin circle { fill: #fff; }
+.globe-choco__ring {
+  position: absolute; left: 50%; bottom: 0; width: 26px; height: 26px; margin: 0 0 -13px -13px; border-radius: 50%;
+  border: 2px solid #fdf6e3; pointer-events: none; animation: choco-ring 2.2s ease-out infinite;
+}
+@keyframes choco-ring { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(1.6); } }
+.globe-choco.is-hover .globe-choco__tag, .globe-choco:hover .globe-choco__tag, .globe-choco:focus-visible .globe-choco__tag { background: #e2456f; color: #fff; }
+.globe-stage.is-diving .globe-choco { opacity: 0; pointer-events: none; }
+.globe-label--country { color: #fdf6e3; font-size: 15px; letter-spacing: 0.3em; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+.globe-label--sea { color: #d9f2ee; font: italic 400 15px var(--serif); letter-spacing: 0.04em; text-transform: none; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+
+.globe-title {
+  position: absolute; z-index: 3; left: var(--gutter); bottom: calc(var(--gutter) + 8px); pointer-events: none;
+  transition: opacity 0.8s ease, transform 0.8s var(--ease);
+}
+.map-screen.is-diving .globe-title, .map-screen.is-landing .globe-title, .map-screen.is-leaving .globe-title, .map-screen.is-map .globe-title, .map-screen.is-loading .globe-title { opacity: 0; transform: translateY(16px); }
+/* Dentro del recorrido: cómo volver a la historia o entrar al mapa. */
+.globe-title__gate { margin-top: 10px; font: 600 10px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); opacity: 0.8; }
+.globe-title__hint { margin-top: 12px; font: italic 13px var(--sans); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); opacity: 0.9; }
+
+/* Título del afiche: "Nuquí" en letras gruesas con franjas verde, crema y naranja; "Chocó" en letra pincel. */
+.poster-title { display: flex; flex-direction: column; line-height: 0.85; }
+.poster-title__big {
+  font: 700 clamp(64px, 11vw, 150px) 'Fredoka', var(--sans); letter-spacing: 0.01em;
+  background: linear-gradient(#b9d97c 0 34%, #fdf6e3 34% 52%, #f2a46a 52% 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+}
+.poster-title__script {
+  margin: -0.15em 0 0 0.6em; font: 400 clamp(40px, 6.5vw, 92px) 'Kaushan Script', cursive; color: #fff;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 640px) {
+  .globe-title { left: 16px; bottom: 16px; }
+  .globe-label--country { font-size: 12px; }
+}
+
+/* ───────── Costa: ayuda, «Tu historia» y tienda ─────────
+   Abajo a la derecha, con la misma letra y la misma línea que los pueblos: parte de la barra del mapa, no botones
+   flotando sobre el paisaje. */
+.map-tools {
+  position: absolute; z-index: 6; right: var(--gutter); bottom: 0; display: flex; gap: clamp(14px, 2vw, 24px);
+  padding-bottom: max(14px, env(safe-area-inset-bottom)); animation: rise 0.6s var(--ease) 0.4s both;
+}
+.map-tool { gap: 7px; font-size: 12px; }
+.map-tool svg { width: 16px; height: 16px; flex: none; opacity: 0.9; }
+.map-tool.is-active { color: #fff; }
+.map-tool.is-active::after { height: 2px; background: #fff; }
+/* Los rótulos 3D (CSS2D) llevan su propio orden de apilado: dentro del lienzo, nunca encima de la interfaz. */
+.map-stage { z-index: 0; }
+
+.map-help {
+  position: absolute; z-index: 20; right: var(--gutter); bottom: 74px;
+  width: min(340px, calc(100vw - 32px)); padding: 18px 44px 18px 20px; border-radius: 16px;
+  background: var(--paper-2); color: var(--ink); box-shadow: 0 10px 30px rgba(6, 30, 34, 0.28); animation: rise 0.35s var(--ease) both;
+}
+.map-help .eyebrow { color: var(--muted); }
+.map-help ul { margin: 6px 0 14px; padding-left: 18px; font-size: 14px; line-height: 1.45; }
+.map-help ul:last-of-type { margin-bottom: 0; }
+.map-help li + li { margin-top: 4px; }
+.map-help__tour {
+  margin-top: 14px; padding: 8px 0; min-height: 40px; border: 0; background: none; color: var(--ink);
+  font: 600 13px var(--sans); text-decoration: underline; text-underline-offset: 0.25em;
+}
+.map-help__tour:hover { color: #e2456f; }
+
+/* ───────── Paso a paso con luz: el mapa y «Cuenta tu historia» (ver Coach) ─────────
+   Todo oscuro menos lo que hay que tocar, que queda alumbrado con un borde que palpita; al lado, una tarjeta de papel
+   como la ayuda. La oscuridad no bloquea nada: se puede tocar el Chocó (o lo que sea) con el tutorial abierto. */
+.coach { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+/* En la hoja de «Cuenta tu historia» la página se desplaza por debajo: el paso a paso queda fijo en la pantalla. */
+.sheet > .coach { position: fixed; }
+.coach__veil { position: absolute; inset: 0; background: rgba(4, 14, 11, 0.55); animation: fade 0.4s ease both; }
+.coach__light {
+  position: absolute; border-radius: 16px; border: 2px solid #fdf6e3;
+  box-shadow: 0 0 0 200vmax rgba(4, 14, 11, 0.55), 0 0 24px rgba(253, 246, 227, 0.45);
+  transition: left 0.35s var(--ease), top 0.35s var(--ease), width 0.35s var(--ease), height 0.35s var(--ease); animation: fade 0.4s ease both;
+}
+.coach__light.is-round { border-radius: 999px; }
+.coach__light::after {
+  content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #e8bb52;
+  animation: coach-pulse 1.8s ease-out infinite;
+}
+@keyframes coach-pulse { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.18); opacity: 0; } }
+.coach__card {
+  position: absolute; pointer-events: auto; padding: 18px 20px 14px; border-radius: 16px;
+  background: var(--paper-2); color: var(--ink); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); animation: rise 0.4s var(--ease) both;
+}
+.coach__count { margin: 0 0 4px; font: 600 11px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.coach__title { margin: 0 0 6px; font: 400 21px/1.2 'Fraunces', var(--serif); font-variation-settings: 'opsz' 72, 'SOFT' 100; letter-spacing: -0.01em; }
+.coach__text { margin: 0; font-size: 14.5px; line-height: 1.5; color: #2e4a40; }
+.coach__nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.coach__buttons { display: flex; gap: 8px; }
+.coach__skip, .coach__back { min-height: 40px; padding: 8px 4px; border: 0; background: none; color: var(--muted); font: 500 13px var(--sans); }
+.coach__skip:hover, .coach__back:hover { color: var(--ink); }
+.coach__next {
+  min-height: 40px; padding: 8px 18px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: 600 13px var(--sans);
+  transition: background 0.2s;
+}
+.coach__next:hover { background: #e2456f; }
+/* Con «reducir movimiento», el borde igual palpita (es lo que señala qué tocar), pero sin desplazarse. */
+@media (prefers-reduced-motion: reduce) {
+  .coach__light::after { animation: coach-glow 1.8s ease-in-out infinite !important; animation-duration: 1.8s !important; animation-iteration-count: infinite !important; }
+}
+@keyframes coach-glow { 50% { opacity: 0.2; } }
+
+/* Si no caben al lado de los pueblos, van en la línea de arriba. */
+@media (max-width: 1180px) {
+  .map-tools { bottom: 52px; padding-bottom: 0; }
+  .map-help { bottom: 112px; }
+}
+@media (max-width: 640px) {
+  .map-tools { left: 0; right: 0; justify-content: center; gap: 18px; }
+  .map-tool { font-size: 11px; min-height: 40px; }
+  .map-hint { bottom: 102px; }
+  .map-help { left: 16px; right: 60px; width: auto; }
+  .map-card { bottom: 104px; }
+}
+
+/* ───────── El resto del Chocó: puntos con su nombre al pasar el mouse ───────── */
+/* Solo de lejos (o durante la visita a uno): de cerca, la costa es la protagonista. */
+.map-spot {
+  position: relative; width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity 0.5s;
+}
+.show-spots .map-spot { opacity: 1; pointer-events: auto; }
+.map-spot::before {
+  content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--p-pink);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 1px 6px rgba(10, 30, 40, 0.45); transition: transform 0.2s var(--ease);
+}
+.map-spot--playa::before, .map-spot--cabo::before, .map-spot--parque::before, .map-spot--cerro::before { background: var(--p-navy); }
+.map-spot--historia::before { background: var(--gold); inset: 4px; }
+.map-spot__name {
+  position: absolute; left: 50%; bottom: calc(100% + 2px); translate: -50% 4px; opacity: 0; pointer-events: none; white-space: nowrap;
+  padding: 4px 11px 5px; border-radius: 999px; background: var(--p-pink); color: #fff; box-shadow: 0 2px 8px rgba(10, 40, 40, 0.22);
+  font: 700 10.5px var(--serif); letter-spacing: 0.01em; transition: opacity 0.2s, translate 0.2s var(--ease);
+}
+.map-spot:hover::before, .map-spot:focus-visible::before, .map-spot.is-open::before { transform: scale(1.35); }
+.map-spot:hover .map-spot__name, .map-spot:focus-visible .map-spot__name, .map-spot.is-open .map-spot__name { opacity: 1; translate: -50% 0; }
+.map-spot.is-open .map-spot__name { background: #b8264e; }
+/* Detrás de la serranía: más pequeño y tenue (el nombre sigue apareciendo al pasar el mouse). */
+.map-spot.is-behind::before { inset: 8px; opacity: 0.6; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7); }
+.map-spot.is-behind:hover::before, .map-spot.is-behind.is-open::before { opacity: 1; }
+.map-spot--historia .map-spot__name { background: var(--gold); color: var(--ink); }
+/* Las historias llaman la atención: una onda dorada que sale del punto, como un latido. */
+.map-spot--historia::after {
+  content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 2px solid var(--gold); pointer-events: none;
+  animation: spot-pulse 2.4s ease-out infinite;
+}
+.map-spot--historia.is-open::after { animation: none; opacity: 0; }
+@keyframes spot-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .map-spot--historia::after { animation: none; inset: 1px; opacity: 0.7; }
+}
+/* Filtro: solo los lugares, solo las historias o todo. Con el de historias, se ven también de cerca. */
+.spots-lugares .map-spot--historia, .spots-historias .map-spot:not(.map-spot--historia) { visibility: hidden; pointer-events: none !important; }
+.show-stories .map-spot--historia { opacity: 1; pointer-events: auto; }
+
+/* ───────── Filtro de puntos: abajo a la izquierda, en la misma barra que los pueblos ───────── */
+.map-filter {
+  position: absolute; z-index: 6; left: var(--gutter); bottom: 0; display: flex; gap: clamp(12px, 1.6vw, 20px);
+  padding-bottom: max(14px, env(safe-area-inset-bottom)); animation: rise 0.6s var(--ease) 0.4s both;
+}
+.map-filter__opt { gap: 7px; font-size: 12px; }
+.map-filter__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--p-pink); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); }
+.map-filter__opt--historias .map-filter__dot { background: var(--gold); }
+.map-filter__count {
+  min-width: 18px; padding: 1px 5px; border-radius: 999px; background: var(--gold); color: var(--ink);
+  font: 700 10px/1.4 var(--sans); letter-spacing: 0; text-align: center; text-shadow: none;
+}
+.map-filter__opt--historias.is-active::after { background: var(--gold); }
+.map-filter__empty {
+  position: absolute; z-index: 6; left: 50%; bottom: 96px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px);
+  margin: 0; font: italic 14px var(--sans); text-align: center; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); animation: rise 0.4s var(--ease) both;
+}
+.map-filter__cta {
+  border: 0; padding: 0; background: none; color: var(--gold); font: inherit; font-style: normal; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+@media (max-width: 1180px) {
+  .map-filter { bottom: 52px; padding-bottom: 0; }
+}
+@media (max-width: 640px) {
+  .map-filter { top: 60px; bottom: auto; left: 0; right: 0; justify-content: center; gap: 18px; }
+  .map-filter__opt { font-size: 11px; min-height: 40px; }
+  /* Con la marca arriba a la derecha, los filtros van debajo de ella (se cruzaban; pedido del cliente, 29/10/2026). */
+  [data-marca='arriba'] .map-filter { top: calc(max(14px, env(safe-area-inset-top)) + 86px); }
+}
+@media (min-width: 641px) {
+  .map-screen--embedded .map-filter { left: 76px; }
+}
+.map-region {
+  opacity: 0; transition: opacity 0.6s; pointer-events: none; white-space: nowrap; font: 600 11px var(--sans); letter-spacing: 0.32em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55); text-shadow: 0 1px 10px rgba(40, 20, 50, 0.5);
+}
+
+@media (max-width: 640px) {
+  .globe-title__gate { font-size: 11px; line-height: 1.5; }
+}
+/* Con «reducir movimiento» los fundidos de la llegada al mapa se quedan. */
+@media (prefers-reduced-motion: reduce) {
+  .map-loading, .globe-stage { transition-duration: 0.9s !important; }
+  .map-screen.is-arriving .globe-stage > * { animation-duration: 1.6s !important; }
+}

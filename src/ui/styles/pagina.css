@@ -1,0 +1,122 @@
+/* ───────── Página ───────── */
+.screen { position: relative; height: 100%; overflow: hidden; isolation: isolate; }
+.screen__content { position: absolute; inset: 0; }
+
+.backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #1d2a25 center / cover no-repeat; }
+.backdrop__img { width: 100%; height: 100%; object-fit: cover; animation: kenburns 24s var(--ease) both; }
+.backdrop--blur .backdrop__img { filter: blur(3px) saturate(0.9); transform: scale(1.06); animation: none; }
+.backdrop__tint { position: absolute; inset: 0; }
+/* Video de fondo (portada y transiciones): ocupa la pantalla sin pasarse de ella. */
+.backdrop__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Video completo (sin recortar): los bordes se llenan con su imagen de espera desenfocada y oscurecida. */
+/* Video completo sin recortar solo en pantallas anchas; en celular (vertical) sigue llenando la pantalla. */
+@media (min-aspect-ratio: 1/1) {
+  .backdrop--contain::before { content: ''; position: absolute; inset: -40px; background: inherit; background-size: cover; background-position: center; filter: blur(28px) brightness(0.65); transform: scale(1.08); }
+  .backdrop--contain .backdrop__video { object-fit: contain; }
+}
+@keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
+
+.topbar {
+  position: absolute; z-index: 5; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: var(--gutter); padding-top: max(var(--gutter), env(safe-area-inset-top));
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+.topbar__right { display: flex; gap: 10px; align-items: center; }
+.chip {
+  display: inline-block; padding: 5px 11px; border-radius: 7px; background: var(--glass); backdrop-filter: blur(8px);
+  font-size: 12px; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase;
+  white-space: nowrap; max-width: 70vw; overflow: hidden; text-overflow: ellipsis;
+}
+.chip--plain { background: none; backdrop-filter: none; padding-left: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); }
+.ghost-link {
+  border: 0; background: none; padding: 8px 4px; min-height: 40px; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+.ghost-link:hover { color: var(--gold); }
+.pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.55); background: rgba(255, 255, 255, 0.14);
+  font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+}
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--glass); display: grid; place-items: center; font-size: 16px; }
+.icon-btn--bare { background: none; font-size: 18px; }
+.icon-btn:hover { background: rgba(0, 0, 0, 0.5); }
+
+/* Pestañas de la estación (parte de la lámina) */
+.page-foot {
+  position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: 4px;
+  padding: 0 72px max(14px, env(safe-area-inset-bottom)); pointer-events: none;
+}
+.page-foot > * { pointer-events: auto; }
+/* Invitación a seguir bajando, sobre las pestañas de cada estación. */
+.scroll-hint {
+  display: grid; justify-items: center; gap: 0; border: 0; background: none; padding: 4px 12px; min-height: 44px;
+  font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; opacity: 0.85;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); animation: fade 1s ease 1.2s both;
+}
+.scroll-hint svg { animation: bob 1.8s ease-in-out infinite; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.5)); }
+.scroll-hint:hover { opacity: 1; color: var(--gold); }
+.screen:has(.story.is-started) .scroll-hint { display: none; }
+.tabs { display: flex; gap: clamp(14px, 3vw, 30px); overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  position: relative; border: 0; background: none; padding: 10px 2px; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none;
+  font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  color: rgba(255, 255, 255, 0.72); transition: color 0.25s; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+.tab::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 1px; background: rgba(255, 255, 255, 0.45); transition: height 0.25s, background 0.25s; }
+.tab:hover { color: #fff; }
+.tab.is-active { color: #fff; }
+.tab.is-active::after { height: 2px; background: #fff; }
+/* «Un regalo de la selva»: dorada solo cuando es la página que se ve (antes lo era siempre y parecía la seleccionada
+   estando en otra; pedido del cliente, 27/10/2026). */
+.tab--warm.is-active { color: #f4d7a6; }
+.tab--warm.is-active::after { background: #f4d7a6; }
+.tab--off { cursor: default; }
+
+
+.reveal { animation: rise 0.9s var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bob { 50% { transform: translateY(5px); } }
+
+.notice {
+  font-size: 13px; line-height: 1.5; padding: 10px 14px; border-radius: 10px; max-width: 420px;
+  background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(6px); animation: rise 0.4s var(--ease) both;
+}
+.notice--float { position: absolute; left: 50%; transform: translateX(-50%); bottom: 90px; width: max-content; max-width: calc(100% - 32px); text-align: center; animation: fade 0.3s both; }
+
+/* A la derecha queda libre el lugar del botón del menú. */
+.topbar { padding-right: 70px; }
+/* En el recorrido, la barra queda a la altura del botón del menú: lo de la barra (el rótulo y «Ver mapa interactivo»)
+   centrado con sus tres rayas (pedido del cliente, 09/11/2026: «Ver mapa interactivo» quedaba más abajo). */
+.stack-page .topbar {
+  padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: 0;
+  min-height: calc(max(14px, env(safe-area-inset-top)) + 44px);
+}
+
+/* ── Celular ── */
+@media (max-width: 640px) {
+  .chip { font-size: 11px; letter-spacing: 0.12em; max-width: 60vw; }
+  .stack-page .chip { max-width: 100%; }
+  .ghost-link { font-size: 12px; letter-spacing: 0.1em; }
+  .page-foot { padding: 0 12px max(10px, env(safe-area-inset-bottom)); }
+  .tabs { justify-content: flex-start; }
+  .tab { font-size: 12px; }
+  /* La pestaña activa a la vista y una sombra en el borde por donde hay más. */
+  .tabs[data-more='right'] { mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+  .tabs[data-more='left'] { mask-image: linear-gradient(90deg, transparent, #000 36px); }
+  .tabs[data-more='both'] { mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+}
+/* Celular, de pie o acostado: a la derecha van la claqueta, el sonido, la información y el menú (ver .dock); el rótulo
+   se recorta antes de llegar a ellos. «Ver mapa interactivo» va debajo del rótulo, a la izquierda, pequeño y sin caja
+   (pedido de la clienta, 13/11/2026). */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  .stack-page .topbar { padding-right: 224px; }
+  .stack-page .topbar__right {
+    display: flex; position: absolute; left: calc(var(--gutter) - 4px); top: calc(max(var(--gutter), env(safe-area-inset-top)) + 30px);
+  }
+  .stack-page .topbar__right .ghost-link { min-height: 36px; padding: 6px 4px; font-size: 10.5px; letter-spacing: 0.16em; }
+}

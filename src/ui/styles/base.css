@@ -1,0 +1,57 @@
+/* Territorios Vivos — estilos.
+   Cada página replica una lámina del PDF de wireframes: imagen a pantalla completa,
+   rótulo arriba a la izquierda, pestañas abajo y flechas laterales para pasar de página.
+   Tipografía: IBM Plex Serif para el título; IBM Plex Sans (cursiva) para las voces. */
+
+:root {
+  --ink: #18392f;
+  --paper-2: #fffdf7;
+  --forest: #0f231c;
+  --gold: #e8bb52;
+  --muted: #54675f;
+  --line: #d6ddd3;
+  --glass: rgba(20, 28, 26, 0.55);
+  --serif: 'IBM Plex Serif', Georgia, serif;
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --gutter: clamp(16px, 2.2vw, 28px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  /* Sin cursor de texto parpadeando fuera de los campos (se ve con la navegación con cursor de Chrome, F7). */
+  caret-color: transparent;
+  background: var(--forest);
+  color: #fff;
+  font: 16px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+img { display: block; max-width: 100%; }
+input, textarea, select, [contenteditable]:not([contenteditable="false"]) { caret-color: auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; text-underline-offset: 0.2em; }
+h1, h2, p, blockquote, figure { margin: 0; }
+/* Los títulos parten en líneas parejas y los párrafos no dejan una palabra sola al final. */
+h1, h2, h3, blockquote p { text-wrap: balance; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+/* Lo que se selecciona, en los colores del webdoc (y no el azul del navegador). */
+::selection { background: rgba(232, 187, 82, 0.85); color: var(--forest); }
+/* Sin el destello gris o azul del navegador al tocar en el celular: los botones ya muestran su estado. */
+html { -webkit-tap-highlight-color: transparent; }
+.muted { opacity: 0.72; }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.9; }
+
+/* ───────── Título ───────── */
+.wordmark { display: flex; flex-direction: column; align-items: center; line-height: 0.92; font-family: var(--serif); font-weight: 700; }
+.wordmark__top { font-size: clamp(38px, 7vw, 92px); letter-spacing: 0.02em; text-transform: uppercase; }
+.wordmark__bottom { font-size: clamp(44px, 8.4vw, 112px); font-style: italic; letter-spacing: 0.04em; text-transform: uppercase; }
+.wordmark__sub { margin-top: 0.9em; font: 400 clamp(13px, 1.5vw, 18px) var(--sans); letter-spacing: 0.32em; }
+
+/* Movimiento reducido: sin zoom, rebotes ni lluvia. El video de portada se mantiene. Lo que debe moverse igual (los
+   fundidos, el agua del recorrido…) lleva su excepción junto a su pieza, con !important para ganarle a esta regla. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

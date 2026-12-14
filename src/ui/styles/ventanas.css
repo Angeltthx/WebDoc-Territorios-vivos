@@ -1,0 +1,48 @@
+/* ───────── Ventanas de información (ver InfoDialog) ─────────
+   Qué es Territorios Vivos, la sinopsis de un documental (tarjeta oscura) y la infografía «Cómo llegar» (la imagen
+   completa, que se recorre hacia abajo). */
+.info { padding: 0; border: 0; background: none; color: #fff; max-width: none; max-height: none; overflow: visible; }
+.info[open] { animation: rise 0.4s var(--ease) both; }
+.info::backdrop { background: rgba(4, 12, 10, 0.74); backdrop-filter: blur(5px); }
+.info__close { position: absolute; top: 10px; right: 10px; background: rgba(6, 18, 14, 0.7); color: #fff; }
+.info--card { width: min(620px, calc(100vw - 28px)); }
+.info--card .info__body {
+  max-height: calc(100dvh - 40px); overflow-y: auto; padding: clamp(24px, 4vw, 40px); padding-right: clamp(54px, 6vw, 64px);
+  border-radius: 18px; background: rgba(13, 30, 24, 0.96); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+.info--card .eyebrow { color: var(--gold); margin: 0; }
+.info--card h2 { margin: 6px 0 14px; font: 600 italic clamp(24px, 3vw, 32px)/1.2 var(--serif); }
+.info--card h2 em { color: var(--gold); }
+/* El logo del sitio (letras oscuras sobre transparente, con mucho aire alrededor): se recorta a las letras y se pinta
+   de blanco para que se lea sobre el fondo oscuro de la ventana. */
+.info--card .info__logo { width: min(300px, 74%); aspect-ratio: 1096 / 346; overflow: hidden; margin: 14px auto 18px; }
+.info--card .info__logo img { display: block; width: 109.5%; max-width: none; height: auto; margin: -16.6% 0 0 -4.75%; filter: brightness(0) invert(1); }
+.info--card p:not(.eyebrow) { margin: 0; font-size: clamp(15px, 1.3vw, 17px); line-height: 1.65; color: rgba(255, 255, 255, 0.92); }
+.info--card p + p:not(.eyebrow) { margin-top: 12px; }
+.info--poster { width: min(560px, calc(100vw - 20px)); }
+.info--poster .info__body { max-height: calc(100dvh - 24px); overflow-y: auto; border-radius: 14px; background: #f6f3ea; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55); overscroll-behavior: contain; }
+.info--poster img { display: block; width: 100%; height: auto; }
+/* Barra propia siempre visible (17/11/2026): la del sistema se esconde y parecía que no se podía bajar. */
+.info--poster .info__body { scrollbar-width: none; }
+.info--poster .info__body::-webkit-scrollbar { display: none; }
+.info__rail { position: absolute; top: 58px; bottom: 14px; right: 2px; width: 22px; cursor: pointer; touch-action: none; }
+.info__rail::before { content: ''; position: absolute; top: 0; bottom: 0; left: 8px; width: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); }
+.info__rail-thumb { position: absolute; left: 6px; width: 10px; min-height: 36px; border-radius: 5px; background: var(--gold);
+  box-shadow: 0 0 0 1.5px rgba(6, 18, 14, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35); }
+/* Hasta que se abre la primera vez: la «i» dorada y un halo que sale del botón cada tanto (ver AboutButton). Después
+   vuelve a ser como los demás botones: el dorado ya no hace falta y desentonaba con el resto. */
+.dock__sound.dock__about { position: relative; cursor: pointer; }
+.dock__sound.dock__about.is-calling { color: var(--gold); border-color: rgba(232, 187, 82, 0.75); box-shadow: 0 0 12px rgba(232, 187, 82, 0.45); }
+.dock__about.is-calling::before, .dock__about.is-calling::after {
+  content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid var(--gold); pointer-events: none;
+  animation: about-call 2.6s ease-out infinite;
+}
+.dock__about.is-calling::after { animation-delay: 0.5s; }
+@keyframes about-call { 0% { transform: scale(1); opacity: 0.85; } 60%, 100% { transform: scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .dock__about.is-calling::before { animation: about-glow 2.6s ease-in-out infinite !important; animation-duration: 2.6s !important; animation-iteration-count: infinite !important; }
+  .dock__about.is-calling::after { display: none; }
+}
+@keyframes about-glow { 50% { opacity: 0.15; } }
+@keyframes rise-y { from { opacity: 0; transform: translateY(calc(-50% + 20px)); } to { opacity: 1; transform: translateY(-50%); } }
+

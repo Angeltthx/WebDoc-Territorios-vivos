@@ -4,6 +4,7 @@ import { aspectOf, Backdrop, Img, mediaUrl } from './Media';
 import { Arrow } from './Chrome';
 import { Portal } from './Portal';
 import { HowToArrive, Synopsis } from './InfoDialog';
+import { matches, PHONE } from '../../application/screen';
 
 // La experiencia 360 (three.js + hls.js) solo se descarga cuando alguien la abre.
 const Panorama360 = lazy(() => import('./Panorama360'));
@@ -508,7 +509,7 @@ function GalleryGrid({ photos, title, background, open, onClose, onPick }: {
   onPick: (i: number) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [step, setStep] = useState(() => (window.innerWidth < 640 ? 1 : 2));
+  const [step, setStep] = useState(() => (matches(PHONE) ? 1 : 2));
   useEffect(() => {
     const d = ref.current;
     if (!d) return;

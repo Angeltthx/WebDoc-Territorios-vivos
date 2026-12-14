@@ -13,6 +13,7 @@ import { AboutButton } from '../components/InfoDialog';
 import { FramedVideo, GalleryPanel, QuotePanel, RecipePanel, SongsPanel, VideoPanel } from '../components/Sections';
 import { ScrollCue } from '../components/ScrollCue';
 import { StationLocator } from '../components/StationLocator';
+import { matches, TABLET } from '../../application/screen';
 
 /**
  * El webdoc como un recorrido vertical: cada página ocupa la pantalla y, al desplazarse,
@@ -248,7 +249,7 @@ type Listen = 'idle' | 'listening' | 'heard';
  */
 function Welcome({ playing, muted, unmute, onStart }: { playing: boolean; muted: boolean; unmute: () => void; onStart: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const small = useMemo(() => window.matchMedia('(max-width: 900px)').matches, []);
+  const small = useMemo(() => matches(TABLET), []);
   const [listen, setListen] = useState<Listen>('idle');
   // «Comenzar el viaje» aparece apenas Chachita deja de hablar (pedido del cliente, 09/11/2026): mientras se la escucha
   // no está. Si nadie pide escucharla (el video corre en silencio), aparece a los pocos segundos, para no dejar la
@@ -452,7 +453,7 @@ function TransitionVideo({ id, playing, near, shade, fit = 'cover' }: {
   fit?: 'cover' | 'contain';
 }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const small = useMemo(() => window.matchMedia('(max-width: 900px)').matches, []);
+  const small = useMemo(() => matches(TABLET), []);
   const sound = `/media/transiciones/${id}-audio.m4a?v=${TRANSITIONS_VERSION}`;
   // El video no pudo arrancar solo (el iPhone sin ningún toque en la visita): se avisa que un toque lo arranca.
   const [stuck, setStuck] = useState(false);

@@ -1,0 +1,53 @@
+/* ───────── Marca de agua ───────── */
+/* «Una producción de Doinmedia»: marca de agua en la esquina inferior derecha de todas las páginas (28/10/2026). */
+.credit-mark {
+  position: fixed; z-index: 50; right: 22px; bottom: max(18px, env(safe-area-inset-bottom)); margin: 0; pointer-events: none;
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); transition: opacity 0.45s ease, bottom 0.45s var(--ease);
+}
+.credit-mark a { pointer-events: auto; color: rgba(255, 255, 255, 0.85); font-weight: 600; text-decoration: none; }
+.credit-mark a:hover { color: var(--gold); }
+/* Con muchas pestañas (la estación 4 tiene seis) la fila llega a la esquina: la marca sube por encima de ella. */
+@media (min-width: 641px) {
+  body:has(.stack-page.is-active .tabs > :nth-child(5)) .credit-mark { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 50px); }
+}
+/* En el mapa del final, encima de sus herramientas. */
+body:has(.stack-page--closing.is-active) .credit-mark { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 44px); }
+
+/* Celular: la marca va donde se elija (ver chooseMarkPlace en Chrome.tsx). */
+@media (max-width: 640px) {
+  /* `arriba`: en la esquina de arriba, bajo el sonido y el menú, en dos líneas pequeñas alineadas a la derecha. */
+  [data-marca='arriba'] .credit-mark {
+    top: calc(max(14px, env(safe-area-inset-top)) + 52px); bottom: auto; right: 16px; width: 140px; text-align: right;
+    font-size: 8.5px; line-height: 1.45; letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.5);
+  }
+  [data-marca='arriba'] .credit-mark a { display: block; font-size: 9.5px; letter-spacing: 0.2em; color: rgba(255, 255, 255, 0.72); }
+  /* `menu`: fuera de las páginas; queda al pie del menú y, en la bienvenida, abajo a la derecha. */
+  [data-marca='menu'] .credit-mark { display: none; }
+  [data-marca='menu'] body:has(.stack-page--first.is-active) .credit-mark {
+    display: block; right: 16px; bottom: max(10px, env(safe-area-inset-bottom)); font-size: 8.5px; letter-spacing: 0.16em;
+  }
+  /* `lateral`: en vertical contra el borde derecho, encima de «Desliza para seguir» y de las pestañas. */
+  [data-marca='lateral'] .credit-mark {
+    right: 3px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 120px); writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: 9px; letter-spacing: 0.14em;
+  }
+  [data-marca='lateral'] body:has(.stack-page--closing.is-active) .credit-mark { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 120px); }
+  /* El enlace, con un toque de al menos 44 px. */
+  .credit-mark a { padding: 8px 4px; margin: -8px -4px; }
+}
+/* Celular acostado: abajo a la derecha, encima de las pestañas. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .credit-mark { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 48px); right: 16px; }
+}
+/* Tableta de pie: las pestañas van centradas abajo y la marca a la derecha quedaba encima de la última; sube. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .credit-mark { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 52px); }
+}
+/* Celular acostado: en el planeta y en El proyecto · Visita Nuquí la marca abajo quedaba sobre los textos; sube a la
+   esquina de arriba, bajo el sonido y el menú. */
+@media (max-height: 500px) and (orientation: landscape) {
+  body:has(.stack-page--closing.is-active) .credit-mark, body:has(.chapter) .credit-mark {
+    top: calc(max(14px, env(safe-area-inset-top)) + 52px); bottom: auto;
+  }
+}

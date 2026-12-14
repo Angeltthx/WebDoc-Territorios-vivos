@@ -1,0 +1,53 @@
+/* ───────── Álbum musical (30/10/2026) ─────────
+   La portada grande sobre la foto del estudio, oscurecida, y al lado el disco: el nombre en Fraunces, el artista y las
+   canciones en filas (el número en itálica dorada, el nombre y la duración); cada una abre su video. */
+.album-page { position: fixed; inset: 0; overflow: hidden; color: #fff; background: #0c1512; }
+.album-page__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(3px) saturate(0.9); transform: scale(1.04); }
+.album-page::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(8, 12, 10, 0.55), rgba(8, 12, 10, 0.82) 55%, rgba(8, 12, 10, 0.9));
+}
+.album {
+  position: absolute; inset: 0; overflow-y: auto; display: grid; grid-template-columns: auto minmax(0, 460px);
+  justify-content: center; align-content: safe center; align-items: center; gap: clamp(32px, 5vw, 80px);
+  padding: 84px clamp(20px, 5vw, 80px) 72px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+.album__cover { width: min(56vh, 520px, 40vw); aspect-ratio: 1; border-radius: 3px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), 0 6px 16px rgba(0, 0, 0, 0.35); }
+.album__title {
+  margin: 0; font: 400 clamp(36px, 3.6vw, 56px)/1 'Fraunces', var(--serif); font-variation-settings: 'opsz' 144, 'SOFT' 100;
+  letter-spacing: -0.02em;
+}
+.album__title span { display: block; margin-top: 8px; font: italic 300 clamp(18px, 1.6vw, 24px)/1.2 'Fraunces', var(--serif); font-variation-settings: 'opsz' 36, 'SOFT' 100; letter-spacing: 0; color: rgba(255, 255, 255, 0.8); }
+.album__artist { margin: 18px 0 0; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.album__tracks { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.album__tracks li { border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+.album__track {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 20px; align-items: baseline; gap: 12px; width: 100%;
+  min-height: 56px; padding: 14px 4px; border: 0; background: none; text-align: left; transition: color 0.2s, background 0.2s;
+}
+.album__track:hover { background: rgba(255, 255, 255, 0.05); color: var(--gold); }
+.album__num { font: italic 300 22px/1 'Fraunces', var(--serif); font-variation-settings: 'opsz' 72, 'SOFT' 100; color: var(--gold); }
+.album__name { font-size: 16px; }
+.album__time { font-size: 13px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.6); }
+.album__play { align-self: center; width: 14px; height: 14px; fill: currentColor; opacity: 0; transition: opacity 0.2s; }
+.album__track:hover .album__play, .album__track:focus-visible .album__play, .is-current .album__play { opacity: 1; }
+.is-current .album__track { color: var(--gold); }
+/* La barra de la canción que suena: lo escuchado en dorado; se arrastra para adelantar. */
+.album__seek {
+  display: block; width: calc(100% - 8px); height: 18px; margin: -8px 4px 8px; background: none; cursor: pointer;
+  -webkit-appearance: none; appearance: none; --track: linear-gradient(to right, var(--gold) var(--done), rgba(255, 255, 255, 0.2) var(--done));
+}
+.album__seek::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--track); }
+.album__seek::-moz-range-track { height: 3px; border-radius: 2px; background: var(--track); }
+.album__seek::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border: 0; border-radius: 50%; background: var(--gold); }
+.album__seek::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--gold); }
+.album__listen { margin-top: 28px; }
+@media (max-width: 900px) {
+  .album { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 24px; padding: 76px 20px 110px; }
+  .album__cover { width: min(72vw, 360px); }
+  .album__info { width: 100%; max-width: 460px; }
+}
+@media (max-width: 640px) {
+  [data-marca='arriba'] .album { padding-top: 104px; }
+}
+

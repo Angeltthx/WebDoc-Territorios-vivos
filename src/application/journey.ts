@@ -13,6 +13,7 @@ import { startTransition, useCallback, useEffect, useRef, useState, type RefObje
 import { pageIndex, pages } from '../content/pages';
 import { appPath, BASE } from './base';
 import { countPage } from './visits';
+import { matches, TOUCH } from './screen';
 
 export const TOTAL_PAGES = pages.length;
 
@@ -38,7 +39,7 @@ const WHEEL_LOCK_MS = 650;
  * inercia sin cortes. Antes, al soltar se frenaba la inercia y se lanzaba un desplazamiento propio, y en el iPhone
  * los dos movimientos chocaban: temblaba o dejaba de sentirse suave (29/10/2026).
  */
-const NATIVE_SNAP = typeof window !== 'undefined' && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+const NATIVE_SNAP = matches(TOUCH);
 
 /** Computador: lo que tarda la página en deslizarse a la siguiente (ms)… */
 const GLIDE_MS = 700;

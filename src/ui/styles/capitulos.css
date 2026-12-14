@@ -1,0 +1,103 @@
+/* ───────── El proyecto · Visita Nuquí (el Canva del cliente, 27/10/2026) ───────── */
+.chapter { position: fixed; inset: 0; z-index: 0; isolation: isolate; overflow: hidden; color: #fff; background: #10211b; }
+.chapter__body {
+  position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  /* Centrado «seguro»: si el contenido no cabe en la pantalla, empieza debajo del letrero de arriba y se desplaza,
+     en vez de salirse por arriba y quedar debajo de él (Historia y Blog; pedido del cliente, 27/10/2026). */
+  display: grid; align-content: safe center; padding: 84px clamp(20px, 5vw, 80px) 96px;
+}
+/* Lo que se desplaza por detrás de las pestañas se desvanece en un fondo oscuro (en el celular, opaco; abajo). */
+.chapter::after {
+  content: ''; position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 84px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(6, 14, 11, 0.85) 60%);
+}
+.chapter__tabs { position: absolute; z-index: 5; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100vw - 120px); }
+.chapter h1 { margin: 8px 0 14px; font: italic 400 clamp(26px, 2.8vw, 40px)/1.15 var(--sans); }
+.chapter p { margin: 0 0 12px; font-size: clamp(13.5px, 1.05vw, 15.5px); line-height: 1.65; }
+.chapter .eyebrow { margin: 0 0 6px; color: #e6edd9; }
+.chapter-photo { margin: 0 0 16px; overflow: hidden; border-radius: 14px; aspect-ratio: 3 / 2; background: #243029; }
+.chapter-photo img { width: 100%; height: 100%; object-fit: cover; }
+.chapter-photo--wide { aspect-ratio: 21 / 8; }
+.chapter p.chapter-soon { font-size: 12px; letter-spacing: 0.08em; color: var(--gold); }
+.chapter-btn {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.1); font-size: 13px; letter-spacing: 0.04em; white-space: nowrap; transition: background 0.2s, color 0.2s;
+}
+.chapter-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.chapter-btn--primary { background: #fff; color: #17251f; border-color: #fff; font-weight: 600; }
+.chapter-btn--primary:hover { background: var(--gold); border-color: var(--gold); color: #17251f; }
+.chapter-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+.chapter-story { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 5vw, 80px); align-items: start; max-width: 1180px; margin: 0 auto; }
+.chapter-team { max-width: 1100px; margin: 0 auto; width: 100%; }
+.chapter-team__people { list-style: none; margin: 4px 0 22px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.chapter-team__people li {
+  display: grid; align-content: center; gap: 2px; min-height: 62px; padding: 10px 12px; border-radius: 12px; text-align: center;
+  background: rgba(30, 44, 28, 0.72); backdrop-filter: blur(6px);
+}
+.chapter-team__people strong { font-size: 13.5px; font-weight: 500; }
+.chapter-team__people span { font-size: 11.5px; opacity: 0.8; }
+.chapter-team__thanks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.chapter-team__thanks .chapter-photo { margin: 0; border-radius: 6px; aspect-ratio: 16 / 10; }
+.chapter-team__support { margin-top: 28px; }
+.chapter-video { position: relative; inset: auto; padding: 0; }
+.chapter-blog { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: clamp(24px, 5vw, 70px); max-width: 1180px; margin: 0 auto; align-items: start; }
+.chapter p.chapter-blog__meta { font-size: 12px; opacity: 0.8; }
+.chapter-blog__quote { font-style: italic; }
+.chapter-blog aside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.chapter-blog aside li { display: grid; gap: 2px; }
+.chapter-blog aside strong { font-size: 14px; font-weight: 500; }
+.chapter-blog aside span { font-size: 12px; opacity: 0.8; }
+.chapter-blog aside em { font-size: 11px; font-style: normal; letter-spacing: 0.08em; color: var(--gold); }
+.chapter-feature { max-width: 640px; }
+.chapter-exp { max-width: 980px; width: 100%; margin: 0 auto; }
+.chapter-exp ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+.chapter-exp li {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 14px 22px; border-radius: 999px;
+  background: rgba(60, 78, 108, 0.62); backdrop-filter: blur(6px);
+}
+.chapter-exp li div { display: grid; gap: 2px; }
+.chapter-exp strong { font-size: 15px; font-weight: 500; }
+.chapter-exp span { font-size: 12.5px; opacity: 0.8; }
+.chapter-take { max-width: 1000px; width: 100%; margin: 0 auto; }
+.chapter-take ul { list-style: none; margin: 8px 0 18px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.chapter-take li { display: flex; gap: 18px; padding: 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(0, 0, 0, 0.22); }
+.chapter-take img { flex: none; width: 110px; height: 150px; object-fit: cover; border-radius: 6px; background: #5b4c3c; }
+.chapter-take strong { display: block; margin: 2px 0 6px; font-size: 16px; font-weight: 500; }
+.chapter p.chapter-take__note { font-size: 12px; opacity: 0.75; }
+
+@media (max-width: 900px) {
+  .chapter__body { align-content: start; padding: 76px 20px 110px; }
+  .chapter-story, .chapter-blog { grid-template-columns: 1fr; }
+  .chapter-team__people { grid-template-columns: repeat(2, 1fr); }
+  .chapter-take ul { grid-template-columns: 1fr; }
+  .chapter-exp li { flex-direction: column; align-items: flex-start; border-radius: 16px; }
+  .chapter__tabs {
+    left: 0; right: 0; bottom: 0; transform: none; max-width: none; padding: 26px 16px max(10px, env(safe-area-inset-bottom));
+  }
+  /* El fondo de las pestañas va aparte (en la fila, que se desliza de lado y se desvanece en los bordes, el texto que
+     pasaba por detrás se seguía viendo): opaco desde donde empiezan las pestañas. */
+  .chapter::after {
+    content: ''; position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; pointer-events: none;
+    height: calc(80px + max(10px, env(safe-area-inset-bottom)));
+    background: linear-gradient(180deg, transparent, rgba(6, 14, 11, 0.96) 26px);
+  }
+  .chapter .topbar .chip { max-width: 56vw; }
+  .chapter__back-more { display: none; }
+}
+@media (max-width: 640px) {
+  .chapter-team__thanks { grid-template-columns: 1fr 1fr; }
+  .chapter-take img { width: 84px; height: 116px; }
+  .chapter p { font-size: 15px; line-height: 1.6; }
+  .chapter-team__people span { font-size: 12.5px; }
+  .chapter p.chapter-blog__meta, .chapter p.chapter-soon, .chapter p.chapter-take__note { font-size: 12.5px; }
+  .chapter-blog aside em { font-size: 12px; }
+  .chapter--video .chapter__body { align-content: center; }
+  /* Con la marca arriba, el texto empieza debajo de ella. */
+  [data-marca='arriba'] .chapter__body { padding-top: 104px; }
+}
+/* Pantallas angostas (320 px): el nombre de la sección no llega hasta «Volver». */
+@media (max-width: 360px) {
+  .chapter .topbar .chip { max-width: 46vw; }
+}
+

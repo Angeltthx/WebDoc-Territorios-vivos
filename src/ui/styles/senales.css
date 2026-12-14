@@ -1,0 +1,89 @@
+/* ───────── Señal de seguir bajando (ver ScrollCue) ─────────
+   Abajo, en el borde de la pantalla (en las páginas con pestañas, justo encima de ellas, donde está el «Sigue
+   bajando»), con la letra del webdoc y la flecha del recorrido: la flecha se mece hacia abajo y palpita con un
+   resplandor tenue detrás; el texto respira. Entra fundiéndose y nunca tapa nada (es pequeña y casi transparente). */
+.cue {
+  position: fixed; z-index: 50; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));
+  display: grid; justify-items: center; gap: 2px; padding: 4px 12px; min-height: 44px; border: 0; background: none; color: #fff; cursor: pointer;
+  opacity: 0; translate: -50% 8px; pointer-events: none;
+  transition: opacity 0.9s var(--ease), translate 1s var(--ease);
+}
+/* Sobre el «Sigue bajando» de la página (ver ScrollCue): ubicada desde arriba. */
+.cue[style*='--cue-top'] { top: var(--cue-top); bottom: auto; }
+.cue.is-shown { opacity: 0.92; translate: -50% 0; pointer-events: auto; }
+.cue.is-shown:hover { opacity: 1; }
+.cue__label {
+  font: 600 10.5px var(--sans); letter-spacing: 0.26em; text-transform: uppercase; white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6); transition: color 0.3s;
+}
+.cue.is-shown .cue__label { animation: cue-breathe 2.8s ease-in-out infinite; }
+.cue:hover .cue__label { color: var(--gold); }
+.cue__label--touch { display: none; }
+.cue__arrow { position: relative; display: grid; place-items: center; width: 30px; height: 30px; }
+.cue__arrow svg { position: relative; width: 20px; height: 20px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55)); }
+.cue.is-shown .cue__arrow svg { animation: cue-sway 1.4s ease-in-out infinite; }
+/* El palpitar: un resplandor redondo detrás de la flecha que crece y se apaga, muy suave. */
+.cue__arrow::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 68%); opacity: 0;
+}
+.cue.is-shown .cue__arrow::before { animation: cue-pulse 2.8s ease-out infinite; }
+@keyframes cue-sway { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
+@keyframes cue-pulse { 0% { transform: scale(0.5); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes cue-breathe { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@media (hover: none) and (pointer: coarse) {
+  .cue__label--desk { display: none; }
+  .cue__label--touch { display: block; }
+}
+/* El «Sigue navegando» de cada página ya no se muestra por su cuenta (salía de una, incluso sin haber visto el video o
+   la galería): la invitación toma su lugar cuando toca. Queda en su sitio, invisible, para saber dónde va. */
+.stack-page .scroll-hint { visibility: hidden; animation: none; }
+
+/* «Presiona para ver el video»: debajo del botón de un video que no se ha puesto, a los pocos segundos de llegar, con
+   la flecha del recorrido apuntando al botón y el mismo palpitar tenue de la invitación. */
+.play-hint {
+  display: grid; justify-items: center; gap: 2px; margin: 18px 0 0; opacity: 0; pointer-events: none;
+  font: 600 10.5px var(--sans); letter-spacing: 0.26em; text-transform: uppercase; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+}
+.play-hint svg { position: relative; width: 18px; height: 18px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55)); }
+/* La flecha palpita como la de «Sigue bajando»: un resplandor tenue que nace detrás y se apaga. */
+.play-hint__arrow { position: relative; display: grid; place-items: center; width: 30px; height: 30px; }
+.play-hint__arrow::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 68%); opacity: 0;
+}
+.stack-page.is-active .play-hint { animation: play-hint-in 1s var(--ease) 3s both; }
+.stack-page.is-active .play-hint svg { animation: play-hint-sway 1.4s ease-in-out 4s infinite; }
+.stack-page.is-active .play-hint__arrow::before { animation: cue-pulse 2.8s ease-out 4s infinite; }
+.songs__item:has(.song-card.is-playing) .play-hint { visibility: hidden; }
+.stack-page.is-active .play-hint > span { animation: cue-breathe 2.8s ease-in-out 4s infinite; }
+.play-hint__touch { display: none; }
+@keyframes play-hint-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 0.92; transform: none; } }
+@keyframes play-hint-sway { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-4px); } }
+@media (hover: none) and (pointer: coarse) {
+  .play-hint__desk { display: none; }
+  .play-hint__touch { display: block; }
+}
+
+@media (max-width: 640px) {
+  .play-hint__touch { font-size: 11.5px; }
+}
+/* Celular acostado: «Desliza para seguir» se quita (chocaba con las pestañas). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .cue, .scroll-hint { display: none; }
+}
+/* Con «reducir movimiento» los fundidos se quedan (no son movimiento): sin ellos, la invitación aparecía de golpe. */
+@media (prefers-reduced-motion: reduce) {
+  .cue { transition-property: opacity !important; transition-duration: 0.9s !important; }
+  .stack-page.is-active .play-hint { animation: play-hint-in 1s ease 3s both !important; animation-duration: 1s !important; }
+  .stack-page.is-active .play-hint svg { animation: none !important; }
+  .stack-page.is-active .play-hint__arrow::before {
+    animation: cue-glow 2.8s ease-in-out 4s infinite !important; animation-duration: 2.8s !important; animation-iteration-count: infinite !important;
+  }
+  .stack-page.is-active .play-hint > span { animation-duration: 2.8s !important; animation-iteration-count: infinite !important; }
+  /* La flecha no se mece: solo palpita su resplandor y respira el texto, sin moverse. */
+  .cue.is-shown .cue__arrow svg { animation: none !important; }
+  .cue.is-shown .cue__arrow::before, .cue.is-shown .cue__label { animation-duration: 2.8s !important; animation-iteration-count: infinite !important; }
+  .cue.is-shown .cue__arrow::before { animation-name: cue-glow !important; }
+}
+@keyframes cue-glow { 0%, 100% { opacity: 0; transform: scale(1.1); } 50% { opacity: 0.9; transform: scale(1.1); } }

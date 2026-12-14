@@ -25,7 +25,8 @@
     "map:world": "node scripts/map-world.mjs",
     "map:locator": "node scripts/map-locator.mjs",
     "db:setup": "node scripts/db-setup.mjs",
-    "dev:api": "vercel dev --listen 3000"
+    "dev:api": "vercel dev --listen 3000",
+    "revisar:movil": "node scripts/revisar-movil.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",

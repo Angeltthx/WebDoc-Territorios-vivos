@@ -1,0 +1,50 @@
+/* ───────── 360 · Cantos ───────── */
+/* Las dos tarjetas a la misma altura (debajo del 360 va una línea más): alineadas por arriba y el par centrado. */
+.songs { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; align-items: flex-start; justify-content: center; gap: clamp(16px, 11vw, 170px); padding: 0 80px 20px; }
+.glass-card {
+  display: grid; justify-items: center; align-content: center; gap: 4px; width: min(260px, 40vw); height: 168px; padding: 16px 20px;
+  border-radius: 22px; border: 0; background: rgba(28, 28, 28, 0.6); backdrop-filter: blur(10px); text-align: center; font-size: 12px;
+  transition: transform 0.3s var(--ease), background 0.3s;
+}
+.glass-card:hover { transform: translateY(-3px); background: rgba(28, 28, 28, 0.75); }
+.glass-card strong { font-size: 16px; font-weight: 400; margin-top: 6px; }
+.glass-card__icon { font-size: 22px; }
+
+/* Las dos casillas de la página de los cantos (el 360 y la canción), cada una con su aviso debajo. */
+.songs__item { display: grid; justify-items: center; }
+.songs__yt { margin-top: 10px; font-size: 12px; letter-spacing: 0.06em; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.4); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
+.songs__yt:hover { color: var(--gold); border-color: var(--gold); }
+/* «Chachita canta»: el reproductor dentro de la tarjeta, con la misma forma que la del 360 (ícono, título y, de
+   subtítulo, el canto de turno). Abajo, en línea fina: anterior, escuchar/pausar (un anillo que se llena mientras
+   suena) y siguiente. */
+.song-card { gap: 3px; }
+.song-card:hover { transform: none; }
+.song-card__now { font-style: italic; }
+.song-card__controls { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.song-card__controls button { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border: 0; padding: 0; background: none; color: rgba(255, 255, 255, 0.8); transition: color 0.2s; }
+.song-card__controls button:hover { color: #fff; }
+.song-card__skip svg { width: 15px; height: 15px; }
+.song-card__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.song-card__ring circle { fill: none; stroke-width: 1; }
+.song-card__ring circle:first-child { stroke: rgba(255, 255, 255, 0.45); }
+.song-card__ring circle:last-child { stroke: #fff; stroke-width: 1.6; stroke-linecap: round; transition: stroke-dasharray 0.25s linear; }
+.song-card__glyph { width: 12px; height: 12px; fill: currentColor; }
+
+/* Celular de pie: una tarjeta debajo de la otra. */
+@media (max-width: 640px) {
+  .songs { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 14px; padding: 60px 20px 120px; }
+  .glass-card { width: min(300px, 86vw); height: 150px; }
+  .songs__yt { display: inline-flex; align-items: center; min-height: 44px; margin-top: 2px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .songs__yt { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Celulares bajitos: los cantos se aprietan para caber entre la barra y las pestañas. El reproductor ya dice qué hacer:
+   sin el aviso de abajo, y más compacto. */
+@media (max-width: 640px) and (max-height: 700px) and (orientation: portrait) {
+  .songs { justify-content: flex-start; padding-top: 104px; padding-bottom: 100px; gap: 4px; }
+  .song-card + .play-hint, .glass-card__icon { display: none; }
+  .glass-card { height: 118px; padding: 10px 14px; }
+  .glass-card strong { margin-top: 0; }
+  .song-card__controls { margin-top: 2px; }
+}

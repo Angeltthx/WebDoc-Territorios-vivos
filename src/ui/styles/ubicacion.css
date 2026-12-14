@@ -1,0 +1,53 @@
+/* ───────── Mapa de ubicación de la estación (ver StationLocator) ─────────
+   Línea blanca sobre fondo transparente, a la derecha de la cita (en el celular, arriba a la izquierda). Nuquí y el
+   Chocó en Colombia, resaltados en dorado; la estación de la página, con un punto que palpita y su nombre. */
+.locator {
+  /* Pegado al borde derecho (pedido del 12/11/2026): más adentro quedaba encima de la cara en los retratos. */
+  position: absolute; z-index: 4; right: clamp(16px, 1.5vw, 28px); top: 50%; translate: 0 -50%;
+  height: min(68vh, 620px); aspect-ratio: 208 / 497; pointer-events: none;
+  filter: drop-shadow(0 0 3px rgba(4, 12, 10, 0.75)) drop-shadow(0 1px 10px rgba(4, 12, 10, 0.45));
+  /* Esqueleto (pedido del 12/11/2026): mientras la página entra, el mapa ya está ahí, tenue; al llegar se ilumina.
+     Antes aparecía de golpe: las animaciones de las páginas ocultas están en pausa y el fundido esperaba 0,8 s. */
+  opacity: 0.18;
+}
+.stack-page.is-active .locator { animation: locator-in 1.1s var(--ease) 0.15s both; }
+@keyframes locator-in { from { opacity: 0.18; } to { opacity: 1; } }
+/* Es un fundido, no movimiento: se queda también con «reducir movimiento». */
+@media (prefers-reduced-motion: reduce) {
+  .stack-page.is-active .locator { animation-duration: 1.1s !important; }
+}
+.locator svg { width: 100%; height: 100%; overflow: visible; }
+.locator path { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.locator__choco { stroke: #fff; stroke-width: 1.6; }
+.locator__municipios { stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.6; }
+.locator .locator__nuqui { fill: rgba(232, 187, 82, 0.55); stroke: var(--gold); stroke-width: 1; }
+.locator__box { fill: rgba(6, 18, 14, 0.35); stroke: rgba(255, 255, 255, 0.6); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+.locator__colombia { stroke: rgba(255, 255, 255, 0.55); stroke-width: 0.5; }
+.locator .locator__inset-choco { fill: var(--gold); stroke: var(--gold); stroke-width: 0.6; }
+/* Nuquí (el mapa del cliente): más ancho que el Chocó, y el Chocó pequeño en la esquina libre. */
+.locator--nuqui { aspect-ratio: 208 / 307; height: min(56vh, 520px); }
+.locator__inset-outline { stroke: rgba(255, 255, 255, 0.7); stroke-width: 0.8; }
+/* Los textos llevan un borde oscuro para leerse sobre cualquier foto. */
+.locator text { fill: #fff; font-family: var(--sans); paint-order: stroke; stroke: rgba(4, 12, 10, 0.7); stroke-width: 3px; stroke-linejoin: round; }
+.locator__name { font: italic 600 16px var(--serif); letter-spacing: 0.08em; opacity: 0.9; }
+.locator__small { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+.locator__label { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; }
+.locator__label tspan + tspan { font-weight: 400; font-style: italic; }
+/* Las otras estaciones: oscuras con aro blanco, para verse también sobre la línea de la costa. */
+.locator__other { fill: rgba(6, 18, 14, 0.9); stroke: #fff; stroke-width: 1.2; }
+.locator__dot { fill: var(--gold); stroke: #fff; stroke-width: 1.4; }
+.locator__pulse { fill: none; stroke: var(--gold); stroke-width: 1.2; transform-box: fill-box; transform-origin: center; animation: locator-pulse 2.4s ease-out infinite; }
+@keyframes locator-pulse { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+@media (max-width: 900px) {
+  .locator { right: 56px; height: min(52vh, 460px); }
+}
+/* Celular: arriba a la izquierda, debajo de «Ver mapa interactivo», y más chico (en los retratos tapaba parte de la
+   cara). Nuquí queda del mismo alto que los demás (como hasta ahora: la regla de .locator ganaba). */
+@media (max-width: 640px) {
+  .locator { right: auto; left: 12px; top: 96px; translate: none; height: min(28vh, 240px); }
+  /* Más chico en pantalla: las letras crecen para seguir leyéndose. */
+  .locator__name { font-size: 24px; }
+  .locator__small { font-size: 12px; }
+  .locator__label { font-size: 17px; }
+}
+

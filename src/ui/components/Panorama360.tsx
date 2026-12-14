@@ -10,6 +10,7 @@ import {
   Euler, MathUtils, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, SRGBColorSpace, Scene,
   SphereGeometry, TextureLoader, Vector3, VideoTexture, WebGLRenderer, LinearFilter,
 } from 'three';
+import { COARSE, matches } from '../../application/screen';
 
 export interface Panorama360Props {
   /** Lista maestra HLS (varias calidades). */
@@ -23,7 +24,7 @@ export interface Panorama360Props {
 }
 
 const FOV = { min: 35, max: 100, start: 75 };
-const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+const IS_TOUCH = matches(COARSE);
 const HAS_GYRO = IS_TOUCH && typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 
 const fmt = (s: number) => {

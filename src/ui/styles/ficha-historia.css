@@ -1,0 +1,95 @@
+/* ───────── Ficha de una historia: flota encima de su figurita ─────────
+   `.tale` es un punto en pantalla (el de la historia, que la escena le pasa en --sx / --sy); la ficha sube desde ahí:
+   arriba lo que se ve (video o foto) y debajo el papel blanco del formulario, con sus secciones separadas por líneas
+   finas. Una colita apunta a la figurita. En el celular, una hoja que sube desde abajo. */
+.tale { position: absolute; z-index: 7; left: var(--sx, 50%); top: var(--sy, 75%); width: 0; height: 0; pointer-events: none; }
+.tale__float {
+  position: absolute; left: 0; bottom: 30px; translate: -50% 0; width: min(400px, calc(100vw - 32px));
+  max-height: max(280px, calc(var(--sy, 75vh) - 92px)); display: flex; flex-direction: column;
+  border-radius: 16px; overflow: hidden; background: var(--paper-2); color: var(--ink); text-shadow: none;
+  box-shadow: 0 18px 50px rgba(6, 30, 34, 0.35), 0 2px 8px rgba(6, 30, 34, 0.18); pointer-events: auto;
+  animation: tale-in 0.55s var(--ease) both; transform-origin: 50% 100%;
+}
+@keyframes tale-in { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
+.tale__tail {
+  position: absolute; left: 0; bottom: 23px; width: 16px; height: 16px; translate: -50% 0; rotate: 45deg; border-radius: 3px;
+  background: var(--paper-2); box-shadow: 4px 4px 10px rgba(6, 30, 34, 0.18); animation: tale-in 0.55s var(--ease) both;
+}
+.tale__hero { flex: none; position: relative; aspect-ratio: 16 / 9; max-height: 34vh; background: #0b1714; color-scheme: dark; }
+.tale__hero video, .tale__hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tale__paper { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px 24px 20px; }
+.tale__close {
+  position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%;
+  background: var(--paper-2); color: var(--ink); font-size: 18px; line-height: 1; transition: background 0.2s, color 0.2s;
+}
+.tale__close:hover { background: var(--ink); color: #fff; }
+
+.tale__head { padding-right: 34px; }
+.tale__kind { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.tale__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px rgba(232, 187, 82, 0.28); }
+.tale__title {
+  margin: 10px 0 0; font: 600 clamp(26px, 2.4vw, 31px)/1.08 'Fraunces', var(--serif); letter-spacing: -0.015em;
+  font-variation-settings: 'opsz' 96, 'SOFT' 100; text-wrap: balance;
+}
+.tale__by { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.tale__avatar {
+  flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ink); color: var(--paper-2); font: 600 13px var(--sans); letter-spacing: 0.04em;
+}
+.tale__avatar--sm { width: 30px; height: 30px; font-size: 11px; background: rgba(24, 57, 47, 0.1); color: var(--ink); }
+.tale__author { margin: 0; font-size: 14px; font-weight: 600; }
+.tale__meta { margin: 1px 0 0; font-size: 13px; color: var(--muted); }
+
+.tale__section { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.tale__label {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 11px; font-weight: 500; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--muted);
+}
+.tale__text p { margin: 0 0 0.8em; font: italic 300 17px/1.6 var(--sans); }
+.tale__text p:last-child { margin-bottom: 0; }
+.tale__section audio { width: 100%; height: 40px; }
+.tale__section audio + audio { margin-top: 8px; }
+.tale__gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.tale__gallery img, .tale__gallery video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: #0b1714; }
+
+.tale__count {
+  min-width: 20px; padding: 1px 6px; border-radius: 999px; background: rgba(24, 57, 47, 0.08); color: var(--ink);
+  font-size: 10px; letter-spacing: 0; text-align: center;
+}
+.tale__soon {
+  margin-left: auto; padding: 2px 9px; border-radius: 999px; background: rgba(232, 187, 82, 0.22); color: #7a5a12;
+  font-style: normal; font-size: 10px; letter-spacing: 0.08em;
+}
+.tale__thread { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.tale__comment { display: flex; gap: 10px; }
+.tale__comment-head { margin: 0; font-size: 12px; color: var(--muted); }
+.tale__comment-head strong { color: var(--ink); font-weight: 600; }
+.tale__comment-text { margin: 2px 0 0; font-size: 14px; line-height: 1.5; }
+.tale__compose { display: flex; gap: 8px; margin-top: 16px; }
+.tale__compose input {
+  flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff;
+  color: var(--ink); font: 14px var(--sans); transition: border-color 0.2s;
+}
+.tale__compose input:focus { outline: none; border-color: var(--ink); }
+.tale__compose input::placeholder { color: rgba(24, 57, 47, 0.4); font-style: italic; }
+.tale__compose button {
+  padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600;
+}
+.tale__compose button:disabled { opacity: 0.35; cursor: not-allowed; }
+.tale__note { margin: 10px 0 0; font-size: 12px; font-style: italic; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .tale { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: auto; }
+  .tale__float {
+    position: relative; left: auto; bottom: auto; translate: none; width: 100%; max-height: 78vh;
+    border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tale__tail { display: none; }
+  .tale__hero { max-height: 28vh; }
+  .tale__paper { padding: 20px 18px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tale__float, .tale__tail { animation: none; }
+}
+
+

@@ -1,0 +1,145 @@
+/* ───────── Menú y redes (fijos) ───────── */
+.menu-btn {
+  position: fixed; z-index: 60; top: max(14px, env(safe-area-inset-top)); right: 14px;
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px);
+  display: grid; place-content: center; gap: 4px;
+}
+.menu-btn span { display: block; width: 18px; height: 1.6px; background: #fff; border-radius: 2px; transition: transform 0.3s var(--ease); }
+.menu-btn:hover span:nth-child(2) { transform: translateX(3px); }
+
+/* Panel que se despliega desde la derecha: la página sigue a la vista detrás, oscurecida. Desde el 09/11/2026, una sola
+   columna con el río que baja (ver SiteMenu en Chrome.tsx). Desde el 12/11/2026 en el lenguaje del webdoc (la clienta
+   lo sentía de otro diseño): IBM Plex Sans, rótulos en mayúsculas espaciadas, blanco con transparencias, dorado solo
+   para donde se está y líneas finas; sin fotos en burbujas, sin un color por estación, sin brillos ni orilla de agua. */
+.menu {
+  --col: 22px;
+  width: min(500px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.1); background: #0c1d17; color: #fff; overflow: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent; box-shadow: -24px 0 60px rgba(0, 0, 0, 0.35);
+}
+.menu[open] { animation: menu-in 0.45s var(--ease) both; }
+@keyframes menu-in { from { transform: translateX(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .menu[open] { animation: menu-in 0.45s ease both !important; animation-iteration-count: 1 !important; }
+}
+.menu::backdrop { background: rgba(6, 14, 11, 0.6); -webkit-backdrop-filter: blur(3px) saturate(0.8); backdrop-filter: blur(3px) saturate(0.8); }
+.menu__panel {
+  min-height: 100%; display: flex; flex-direction: column; gap: clamp(18px, 3vh, 30px);
+  padding: max(14px, env(safe-area-inset-top)) clamp(16px, 2.4vw, 28px) max(24px, env(safe-area-inset-bottom)) clamp(24px, 3vw, 36px);
+}
+.menu__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.menu__brand { font: 500 11.5px/1 var(--sans); letter-spacing: 0.26em; text-transform: uppercase; }
+.menu__brand em { font-style: normal; }
+
+/* El río: una sola línea fina. Al escoger algo, un hilo dorado recorre el camino desde donde se está hasta la parada
+   (lo mueve SiteMenu). El agua y la corriente de la primera versión ya no se muestran. */
+.rio { position: relative; flex: 1; }
+.rio__cauce { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rio__cauce path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rio__bed { stroke: rgba(255, 255, 255, 0.18); stroke-width: 1; }
+.rio__water, .rio__flow { display: none; }
+.rio__measure { visibility: hidden; }
+.rio__trail { stroke: var(--gold); stroke-width: 1.5; opacity: 0; }
+.rio__trail.is-on { opacity: 1; }
+.rio__drop { fill: var(--gold); r: 3px; opacity: 0; }
+.rio__drop.is-on { opacity: 1; }
+
+.rio__list { list-style: none; margin: 0; padding: 0; position: relative; }
+.rio__item { position: relative; display: grid; grid-template-columns: var(--col) minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+.rio__node.has-photo, .rio__item--stop .rio__node { cursor: pointer; }
+.menu[open] .rio__item, .menu[open] .rio__sea { animation: rise 0.5s var(--ease) calc(0.12s + var(--i, 0) * 30ms) both; }
+.rio__item--station, .rio__item--group { padding: 4px 0; }
+
+/* Las paradas: puntos pequeños, iguales; sin fotos ni números (la línea de abajo ya dice qué estación es). Donde se
+   está y a donde se llega, en dorado. */
+.rio__node {
+  grid-column: 1; grid-row: 1; justify-self: center; position: relative; z-index: 1; display: grid; place-items: center; border-radius: 50%;
+  width: 9px; height: 9px; background: #0c1d17; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 0 5px #0c1d17;
+}
+.rio__item--reach .rio__node { width: 5px; height: 5px; background: rgba(255, 255, 255, 0.35); box-shadow: 0 0 0 4px #0c1d17; }
+.rio__node img, .rio__node .rio__badge { display: none; }
+.rio__item.is-here > .rio__node, .rio__item.is-arriving > .rio__node { background: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 0 5px #0c1d17; }
+.rio__item.is-arriving > .rio__row .rio__name { color: var(--gold); }
+
+/* Cada parada: su nombre, una línea debajo (dónde queda o para qué sirve, como los rótulos de la página) y, si tiene
+   partes, la flecha para abrirlas. */
+.rio__row {
+  grid-column: 2; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  min-height: 48px; padding: 6px 0; border: 0; background: none; text-align: left; color: #fff;
+}
+.rio__text { display: grid; gap: 2px; min-width: 0; }
+.rio__name { font: 300 clamp(19px, 1.6vw, 21px)/1.2 var(--sans); letter-spacing: 0; transition: color 0.2s; }
+.rio__meta { font-size: 10.5px; line-height: 1.35; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
+.rio__item--group .rio__meta { font-size: 12.5px; letter-spacing: 0; text-transform: none; }
+.rio__item--reach .rio__row { min-height: 34px; padding: 2px 0; }
+.rio__item--reach .rio__name { font: italic 300 13.5px/1.3 var(--sans); color: rgba(255, 255, 255, 0.45); }
+.rio__row:hover .rio__name, .rio__row[aria-current='page'] .rio__name, .rio__item.is-here > .rio__row .rio__name { color: var(--gold); }
+/* La flecha de las partes: sola, fina, sin círculo ni color. */
+.rio__chevron {
+  flex: none; box-sizing: content-box; padding: 0; border: 0; border-radius: 50%; background: none; color: rgba(255, 255, 255, 0.6);
+  transition: transform 0.3s var(--ease), border-color 0.2s, color 0.2s, background 0.2s;
+}
+.rio__toggle { grid-column: 3; grid-row: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; }
+.rio__toggle:hover .rio__chevron { color: #fff; }
+.rio__item.is-open > .rio__toggle .rio__chevron { transform: rotate(180deg); color: #fff; }
+
+/* Las partes se despliegan (de a una parada): una lista sencilla con una raya fina a la izquierda. */
+.rio__more {
+  position: relative; grid-column: 2 / -1; display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows 0.35s var(--ease), opacity 0.3s;
+}
+.rio__more[data-open] { grid-template-rows: 1fr; opacity: 1; }
+.rio__parts { position: relative; min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0; display: grid; }
+.rio__more[data-open] .rio__parts { padding: 0 0 8px; }
+.rio__parts::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 14px; width: 1px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
+.rio__part {
+  position: relative; display: flex; align-items: center; width: 100%; min-height: 36px; padding: 4px 0 4px 16px;
+  border: 0; background: none; color: rgba(255, 255, 255, 0.68); font: 400 14px/1.3 var(--sans); text-align: left; transition: color 0.2s;
+}
+.rio__part:hover { color: #fff; }
+.rio__part[aria-current='page'] { color: var(--gold); font-weight: 500; }
+
+/* Donde el río llega al mar empieza lo que está fuera del recorrido. */
+.rio__sea {
+  margin: 28px 0 6px calc(var(--col) + 12px); font: 500 11px/1.2 var(--sans); letter-spacing: 0.24em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+.menu__foot { padding: 20px 0 0 calc(var(--col) + 12px); display: grid; gap: 12px; }
+.menu__social { padding: 0; }
+.menu__credit { margin: 0; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
+.menu__credit a { color: #fff; font-weight: 600; text-decoration: none; }
+.menu__credit a:hover { color: var(--gold); }
+@media (max-width: 420px) {
+  .menu { --col: 18px; }
+}
+
+.social { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.social a, .social span {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.28); backdrop-filter: blur(8px); transition: background 0.2s, color 0.2s;
+}
+.social a:hover { background: #fff; color: var(--forest); }
+.dock { position: fixed; z-index: 55; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+.dock .social { flex-direction: column; }
+.dock__sound {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.28); backdrop-filter: blur(8px);
+}
+.dock__sound[aria-pressed='false'] { opacity: 0.6; }
+
+/* Celular, de pie o acostado: la claqueta, el sonido y la información van arriba, junto al menú; las redes, en el menú. */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  .dock { left: auto; right: 66px; top: max(14px, env(safe-area-inset-top)); bottom: auto; transform: none; flex-direction: row-reverse; }
+  .dock .social { display: none; }
+  .dock__sound { width: 44px; height: 44px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .chapter .dock { display: none; }
+}
+/* El proyecto, Visita Nuquí y el álbum: hasta la tableta el botón va arriba, junto al menú (las redes, en el menú). */
+@media (max-width: 900px) {
+  .chapter .dock, .album-page .dock { display: flex; left: auto; right: 66px; top: max(14px, env(safe-area-inset-top)); bottom: auto; transform: none; }
+  .chapter .dock .social, .album-page .dock .social { display: none; }
+  .chapter .dock__sound, .album-page .dock__sound { width: 44px; height: 44px; }
+}
