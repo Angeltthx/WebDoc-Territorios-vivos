@@ -225,7 +225,7 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
           if (p?.kind === 'town') setTown(p.id);
         },
         onInteract: () => setHint(false),
-        onZoomOut: () => leave.current(),
+        onZoomOut: () => askLeave.current(),
         onPull: setPull,
         onSpot: setSpot,
         onLost,
@@ -324,6 +324,29 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
       });
     });
   };
+
+  // Alejarse mucho ya no lleva directo al planeta (era brusco en medio de la costa): primero se pregunta. Si dice que no,
+  // un par de segundos sin volver a preguntar, mientras el elástico regresa.
+  const [askPlanet, setAskPlanet] = useState(false);
+  const quietUntil = useRef(0);
+  const askLeave = useRef(() => {});
+  askLeave.current = () => {
+    if (phase !== 'map' || askPlanet || performance.now() < quietUntil.current) return;
+    setAskPlanet(true);
+  };
+  const stayOnCoast = () => {
+    setAskPlanet(false);
+    quietUntil.current = performance.now() + 2000;
+  };
+  useEffect(() => {
+    if (phase !== 'map') setAskPlanet(false);
+  }, [phase]);
+  useEffect(() => {
+    if (!askPlanet) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && stayOnCoast();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [askPlanet]);
 
   const onMap = phase === 'map';
   const screen = useRef<HTMLDivElement>(null);
@@ -479,7 +502,7 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
 
       {onMap && (
         <>
-          <p className="map-pull" style={{ opacity: Math.min(1, pull * 3) }} aria-hidden={pull === 0}>
+          <p className="map-pull" style={{ opacity: askPlanet ? 0 : Math.min(1, pull * 3) }} aria-hidden={pull === 0 || askPlanet}>
             Sigue alejándote para ver el planeta
             <span className="map-pull__bar" style={{ transform: `scaleX(${pull})` }} />
           </p>
@@ -561,6 +584,16 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
       )}
       {coach === 'planeta' && phase === 'globe' && <Coach key="planeta" steps={GLOBE_STEPS} host={screen} onDone={endCoach} />}
       {coach === 'costa' && onMap && !panel && <Coach key="costa" steps={COAST_STEPS} host={screen} onDone={endCoach} finish="Explorar" />}
+      {onMap && askPlanet && (
+        <div className="map-ask" role="dialog" aria-modal="false" aria-labelledby="map-ask-title">
+          <p id="map-ask-title" className="map-ask__title">¿Volver al planeta?</p>
+          <p className="map-ask__text">Te alejaste de la costa de Nuquí.</p>
+          <div className="map-ask__buttons">
+            <button type="button" className="coach__skip" onClick={stayOnCoast}>Seguir en la costa</button>
+            <button type="button" className="coach__next" onClick={() => { setAskPlanet(false); leave.current(); }}>Volver al planeta</button>
+          </div>
+        </div>
+      )}
       {coach === 'historias' && onMap && !panel && <Coach key="historias" steps={STORY_STEPS} host={screen} onDone={endCoach} finish="Entendido" />}
       {onMap && panel === 'historia' && <StoryForm onClose={closePanel} origin={origin} />}
       {onMap && panel === 'tienda' && <Shop onClose={closePanel} origin={origin} />}

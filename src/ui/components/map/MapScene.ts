@@ -594,7 +594,7 @@ export interface MapSceneOptions {
   onInteract: () => void;
   /** Empieza en pausa (detrás del planeta de la entrada). */
   paused?: boolean;
-  /** El visitante se alejó mucho más allá del máximo: quiere volver al planeta. */
+  /** El visitante se alejó mucho más allá del máximo: puede que quiera volver al planeta (se le pregunta). */
   onZoomOut?: () => void;
   /** Cuánto se ha estirado el alejamiento más allá del máximo (0–1), para avisarle que siga si quiere ir al planeta. */
   onPull?: (amount: number) => void;
@@ -1452,7 +1452,8 @@ export async function createMapScene(host: HTMLElement, { onSelect, onInteract, 
     applyTour(dt);
     // Los puntos del resto del Chocó (y sus figuritas) solo de lejos, o mientras se visita uno.
     // (visitando algo de la costa no se muestran, aunque la vista de la costa haya quedado alejada).
-    const reveal = openSpot ? 1 : tour ? 0 : smoothstep(view.dist, 1250, 1600);
+    // Con el filtro de lugares se ven también de cerca, como las historias con el suyo (pedido del usuario, 15/12/2026).
+    const reveal = openSpot ? 1 : tour ? 0 : filter === 'lugares' ? 1 : smoothstep(view.dist, 1250, 1600);
     if ((reveal > 0.5) !== host.classList.contains('show-spots')) host.classList.toggle('show-spots', reveal > 0.5);
     emblems.visible = filter !== 'historias' && reveal > 0.01;
     emblemMat.opacity = reveal;
