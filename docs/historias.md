@@ -15,6 +15,9 @@ Mapa
   └── pide las aprobadas ─────────────────────► /api/historias (GET) ──► historias aprobadas + enlaces firmados
 ```
 
+> **Rama de Cloudflare:** los archivos pasan de Vercel Blob a R2 y suben por `/api/historias/subir`; donde aquí dice
+> Vercel Blob, ver `docs/cloudflare.md`.
+
 ## Servicios
 
 | Qué | Servicio | Dónde se ve | Variables |
@@ -95,15 +98,6 @@ con un botón).
 
 `npm run dev` (Vite solo) no corre la API: el mapa funciona, pero sin historias, y el formulario no puede enviar.
 Para todo junto: `npm run dev:api` (es `vercel dev`) → http://localhost:3000.
-
-## Si se deja Vercel
-
-- **Neon** es Postgres normal: se puede seguir usando desde cualquier servidor (o mover los datos con `pg_dump`).
-- **Vercel Blob** sí es de Vercel. Lo natural sería Cloudflare R2 (el proyecto ya lo usa para el multimedia): cambia
-  `api/historias/subir.ts` (permiso de subida → URL prefirmada de R2), `api/_lib/util.ts` (enlaces firmados de R2) y
-  `uploadFile` en `src/application/stories-api.ts`. Las tablas no cambian.
-- Las funciones de `api/` son `Request → Response` estándar: se adaptan a otro servidor (Node, Cloudflare Workers…)
-  con pocos cambios.
 
 ## Pendiente (siguientes ramas)
 

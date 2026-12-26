@@ -11,7 +11,7 @@ export async function GET() {
   const rows = (await sql()`
     select sku, nombre, precio, existencias, activo, categoria, resumen, descripcion, tamano, medidas, caracteristicas, fotos
     from productos where eliminado is null order by creado, sku`) as { fotos: Archivo[] }[];
-  const productos = await Promise.all(rows.map(async (p) => ({ ...p, fotos: await signed(p.fotos) })));
+  const productos = rows.map((p) => ({ ...p, fotos: signed(p.fotos) }));
   // Si Wompi está con llaves de prueba (o sin llaves), la tienda lo avisa: no se cobra dinero real.
   let prueba = true;
   try {

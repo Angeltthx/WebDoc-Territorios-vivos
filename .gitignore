@@ -1,6 +1,8 @@
 node_modules
 dist
 .vercel
+.wrangler
+.dev.vars
 *.tsbuildinfo
 .env*
 !.env*.example

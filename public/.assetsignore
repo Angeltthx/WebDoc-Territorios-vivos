@@ -1,0 +1,6 @@
+# Lo pesado va en R2, no con la página (ver PESADO en cloudflare/worker.ts).
+media/**/*.mp4
+media/**/*.ts
+media/**/*.m3u8
+media/**/*.mp3
+media/**/*.m4a

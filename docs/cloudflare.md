@@ -1,0 +1,32 @@
+# El sitio en Cloudflare
+
+Desde diciembre de 2026 el sitio se prepara para vivir en Cloudflare Workers: el plan gratis de Vercel lo bloqueó por el
+tráfico de los videos. **Mientras no se cambie el dominio, `territoriosvivos.com.co` sigue apuntando a Vercel.**
+
+| Qué | Dónde |
+|-----|-------|
+| Páginas, código e imágenes | Archivos fijos del Worker `territorios-vivos` (`dist/`) |
+| API (`api/`) | El mismo Worker (`cloudflare/worker.ts` reparte cada dirección a su función) |
+| Videos y audios de `public/media` | R2, `territorios-vivos-medios` (se piden igual, en `/media/…`) |
+| Archivos de historias y fotos de la tienda | R2, `territorios-vivos-archivos`: privado, solo con enlace firmado |
+| Base de datos | Neon, la misma. Se creó desde Vercel: **no borrar el proyecto `web` ni la integración de Neon** sin moverla antes |
+
+`public/.assetsignore` deja los videos y audios fuera de los archivos fijos; su lista es la misma de `PESADO` en
+`cloudflare/worker.ts`. `public/_headers` y `public/_redirects` hacen lo que antes hacía `vercel.json`.
+
+## Claves
+
+Van como secretos (`npx wrangler secret put NOMBRE`), nunca en el código: `DATABASE_URL`, `ADMIN_PASSWORD`,
+`ADMIN_SESSION_SECRET`, `ADMIN_TOKEN`, `WOMPI_PUBLIC_KEY`, `WOMPI_INTEGRITY_SECRET`, `WOMPI_EVENTS_SECRET` (y, si se
+quieren cambiar, `ADMIN_USER`, `HASH_SALT` y `TIENDA_URL`). En local, las mismas en `.dev.vars`.
+
+## Probar y publicar
+
+- `npm run dev:api` compila y abre todo junto en http://localhost:3000. Ojo: usa la base que diga `.dev.vars`.
+- `npm run publicar` compila y publica. Solo desde un equipo con los medios generados y cuando el usuario lo pida.
+- Un video o audio nuevo hay que subirlo además a R2, con la misma ruta que tiene dentro de `public/media`.
+
+## Límites del plan gratis
+
+100.000 llamadas al servidor al día (API, videos, audios y direcciones del recorrido; las imágenes y el código no
+cuentan) y 10 GB en R2, que no cobra descargas.

@@ -31,7 +31,7 @@ export async function GET(request: Request) {
       coalesce((select sum(i.cantidad) from pedido_items i join pedidos p on p.id = i.pedido_id
         where i.sku = pr.sku and p.estado in ('pagado', 'empacando', 'enviado', 'entregado')), 0)::int as vendidos
     from productos pr order by pr.creado, pr.sku`) as { fotos: Foto[] }[];
-  const productos = await Promise.all(rows.map(async (p) => ({ ...p, fotos: await signed(p.fotos as unknown as Archivo[]) })));
+  const productos = rows.map((p) => ({ ...p, fotos: signed(p.fotos as unknown as Archivo[]) }));
   return json({ productos, envio: await tarifasEnvio() });
 }
 

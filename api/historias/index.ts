@@ -18,7 +18,7 @@ export async function GET() {
     select id, titulo, relato, cuando, tipo, municipio, lugar, lat, lon, autor, archivos, revisada
     from historias where estado = 'aprobada' and lat is not null and lon is not null
     order by revisada desc limit 500`) as Historia[];
-  const historias = await Promise.all(rows.map(async (h) => ({ ...h, archivos: await signed(h.archivos) })));
+  const historias = rows.map((h) => ({ ...h, archivos: signed(h.archivos) }));
   // En la CDN unos minutos: el mapa no consulta la base de datos en cada visita.
   return json({ historias }, 200, { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=900' });
 }

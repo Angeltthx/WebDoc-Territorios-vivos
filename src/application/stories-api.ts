@@ -1,7 +1,8 @@
-// Enviar una historia y leer las aprobadas (ver api/historias). Los archivos suben directo del navegador a Vercel Blob
-// (almacén privado), con permiso de /api/historias/subir; la historia se envía después, con la lista de archivos.
+// Enviar una historia y leer las aprobadas (ver api/historias). Los archivos suben primero, uno por uno, al almacén
+// privado (/api/historias/subir); la historia se envía después, con la lista de archivos.
 
 import type { Emblem } from '../content/choco';
+import { upload } from './upload';
 
 export interface StoryFile {
   pathname: string;
@@ -32,15 +33,8 @@ const safe = (name: string) =>
 
 /** Sube un archivo; `onProgress` va de 0 a 1. */
 export async function uploadFile(file: File, tipo: StoryFile['tipo'], folder: string, onProgress: (p: number) => void): Promise<StoryFile> {
-  const { upload } = await import('@vercel/blob/client');
-  const blob = await upload(`historias/${folder}/${safe(file.name)}`, file, {
-    access: 'private',
-    handleUploadUrl: '/api/historias/subir',
-    contentType: file.type.split(';')[0] || undefined,
-    multipart: file.size > 8e6,
-    onUploadProgress: (e) => onProgress(e.percentage / 100),
-  });
-  return { pathname: blob.pathname, tipo, nombre: file.name, bytes: file.size };
+  const pathname = await upload('/api/historias/subir', `historias/${folder}/${safe(file.name)}`, file, onProgress);
+  return { pathname, tipo, nombre: file.name, bytes: file.size };
 }
 
 export interface NewStory {
