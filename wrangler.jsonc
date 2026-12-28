@@ -5,6 +5,12 @@
   "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  // El dominio principal, y la dirección gratis (territorios-vivos.territorios-vivos.workers.dev) para probar.
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "territoriosvivos.com.co", "custom_domain": true },
+    { "pattern": "www.territoriosvivos.com.co", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
