@@ -1,7 +1,8 @@
 # El sitio en Cloudflare
 
-Desde diciembre de 2026 el sitio se prepara para vivir en Cloudflare Workers: el plan gratis de Vercel lo bloqueó por el
-tráfico de los videos. **Mientras no se cambie el dominio, `territoriosvivos.com.co` sigue apuntando a Vercel.**
+Desde el 28 de diciembre de 2026 el sitio vive en Cloudflare Workers: el plan gratis de Vercel lo bloqueó por el tráfico de
+los videos. `territoriosvivos.com.co` y `www` apuntan al Worker (`routes` en `wrangler.jsonc`) y el DNS se maneja en
+Cloudflare; el dominio está comprado en GoDaddy. `ar` sigue en Netlify, con un registro CNAME sin proxy.
 
 | Qué | Dónde |
 |-----|-------|
