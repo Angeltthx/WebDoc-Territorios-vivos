@@ -18,28 +18,30 @@
 // En el iPhone, el audio del webdoc suena aunque el celular esté en silencio (como un video o la música): ver
 // audioSession más abajo.
 
+import { medio } from '../content/medios';
+
 export type Tide = 'alta' | 'baja';
 
 const KEY = 'tv:sound';
-const TIDES: Record<Tide, string> = { alta: '/media/audio/marea-alta.mp3', baja: '/media/audio/marea-baja.mp3' };
-const WAVES = ['/media/audio/ola-1.mp3', '/media/audio/ola-2.mp3', '/media/audio/ola-3.mp3'];
+const TIDES: Record<Tide, string> = { alta: medio('/media/audio/marea-alta.mp3'), baja: medio('/media/audio/marea-baja.mp3') };
+const WAVES = [medio('/media/audio/ola-1.mp3'), medio('/media/audio/ola-2.mp3'), medio('/media/audio/ola-3.mp3')];
 const TRANSITION_VOLUME = 0.55;
 const VOICE_VOLUME = 1;
 const TRACK_VOLUME = 1;
 const AMBIENT_VOLUME: Record<Tide, number> = { alta: 0.5, baja: 0.45 };
 /** El mapa 3D: las capas del ambiente (en bucle, a la vez) y los sonidos sueltos (se elige uno al azar). */
 const MAP_LOOPS = [
-  { url: '/media/audio/mapa/selva.mp3', volume: 0.5 },
-  { url: '/media/audio/mapa/cigarras.mp3', volume: 0.1 },
-  { url: '/media/audio/mapa/olas.mp3', volume: 0.22 },
+  { url: medio('/media/audio/mapa/selva.mp3'), volume: 0.5 },
+  { url: medio('/media/audio/mapa/cigarras.mp3'), volume: 0.1 },
+  { url: medio('/media/audio/mapa/olas.mp3'), volume: 0.22 },
 ];
 export type MapSound = 'chapuzon' | 'chapuzon-chico' | 'rana' | 'pajaro';
 /** `fallback`: si la grabación aún no está en el sitio, una ola de las que rompen al cambiar de página. */
 const MAP_SOUNDS: Record<MapSound, { urls: string[]; volume: number; fallback?: string }> = {
-  chapuzon: { urls: ['/media/audio/mapa/chapuzon-1.mp3', '/media/audio/mapa/chapuzon-2.mp3'], volume: 0.7, fallback: WAVES[1] },
-  'chapuzon-chico': { urls: ['/media/audio/mapa/chapuzon-chico.mp3'], volume: 0.6, fallback: WAVES[0] },
-  rana: { urls: ['/media/audio/mapa/ranas.mp3'], volume: 0.75 },
-  pajaro: { urls: ['/media/audio/mapa/pajaro.mp3'], volume: 0.45 },
+  chapuzon: { urls: [medio('/media/audio/mapa/chapuzon-1.mp3'), medio('/media/audio/mapa/chapuzon-2.mp3')], volume: 0.7, fallback: WAVES[1] },
+  'chapuzon-chico': { urls: [medio('/media/audio/mapa/chapuzon-chico.mp3')], volume: 0.6, fallback: WAVES[0] },
+  rana: { urls: [medio('/media/audio/mapa/ranas.mp3')], volume: 0.75 },
+  pajaro: { urls: [medio('/media/audio/mapa/pajaro.mp3')], volume: 0.45 },
 };
 /** Entre un pájaro y el siguiente, mientras suena el ambiente del mapa (ms). */
 const BIRD_EVERY: [number, number] = [14000, 32000];
@@ -216,7 +218,7 @@ export function setAmbient(tide: Tide | null) {
   else stopAmbient();
 }
 
-const voiceUrl = (id: string) => `/media/audio/chachita/${id}.mp3`;
+const voiceUrl = (id: string) => medio(`/media/audio/chachita/${id}.mp3`);
 
 /** Suaviza la salida de un sonido y lo detiene. */
 function fadeOut(out: GainNode, src: AudioBufferSourceNode | null, seconds: number) {

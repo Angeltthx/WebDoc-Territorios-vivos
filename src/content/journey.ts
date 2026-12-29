@@ -2,6 +2,7 @@
 // Textos tomados de los wireframes v3 (10/09/2026). Lo que falta se marca como pendiente;
 // no se inventan recetas, créditos ni guiones.
 
+import { medio } from './medios';
 import type { Photo, Station, Transition } from '../domain/types';
 import galleries from './galleries.json';
 
@@ -353,15 +354,15 @@ export const stations: Station[] = [
       panorama: {
         title: 'Entrar al manglar 360°',
         sub: 'el que ella limpió',
-        src: '/media/360/manglar-2026-10-13/master.m3u8',
+        src: medio('/media/360/manglar-2026-10-13/master.m3u8'),
         poster: '/media/360/manglar-2026-10-13/poster.webp',
         label: 'Estación 4 · Manglar 360°',
         youtube: 'https://youtu.be/Glh_bb9vrDM',
       },
       songs: [
         // Las grabaciones llegaron el 29/10/2026 (npm run media:audio).
-        { title: 'Llorilé', sub: 'Chachita canta', src: '/media/audio/cantos/llorile.mp3' },
-        { title: 'Morenita Nuquiseña', sub: 'Chachita canta', src: '/media/audio/cantos/morenita-nuquisena.mp3' },
+        { title: 'Llorilé', sub: 'Chachita canta', src: medio('/media/audio/cantos/llorile.mp3') },
+        { title: 'Morenita Nuquiseña', sub: 'Chachita canta', src: medio('/media/audio/cantos/morenita-nuquisena.mp3') },
       ],
     },
     viche: {

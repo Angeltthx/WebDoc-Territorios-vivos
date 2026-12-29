@@ -8,7 +8,7 @@ Cloudflare; el dominio está comprado en GoDaddy. `ar` sigue en Netlify, con un 
 |-----|-------|
 | Páginas, código e imágenes | Archivos fijos del Worker `territorios-vivos` (`dist/`) |
 | API (`api/`) | El mismo Worker (`cloudflare/worker.ts` reparte cada dirección a su función) |
-| Videos y audios de `public/media` | R2, `territorios-vivos-medios` (se piden igual, en `/media/…`) |
+| Videos y audios de `public/media` | R2, `territorios-vivos-medios`, directo desde `videos.territoriosvivos.com.co` (ver `src/content/medios.ts`); `/media/…` sigue sirviendo por el Worker, de respaldo |
 | Archivos de historias y fotos de la tienda | R2, `territorios-vivos-archivos`: privado, solo con enlace firmado |
 | Base de datos | Neon, la misma. Se creó desde Vercel: **no borrar el proyecto `web` ni la integración de Neon** sin moverla antes |
 
@@ -29,5 +29,6 @@ quieren cambiar, `ADMIN_USER`, `HASH_SALT` y `TIENDA_URL`). En local, las mismas
 
 ## Límites del plan gratis
 
-100.000 llamadas al servidor al día (API, videos, audios y direcciones del recorrido; las imágenes y el código no
-cuentan) y 10 GB en R2, que no cobra descargas.
+100.000 llamadas al servidor al día (API y direcciones del recorrido; las imágenes y el código no cuentan, ni los videos y
+audios, que salen directo de R2). En R2: 10 GB y 10 millones de lecturas al mes; no cobra descargas, y lo que pase de ahí se
+cobra a la tarjeta de la cuenta.

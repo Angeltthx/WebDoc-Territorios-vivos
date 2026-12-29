@@ -1,3 +1,4 @@
+import { medio } from '../../content/medios';
 import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject, type TouchEvent } from 'react';
 import type { Photo, Station, VideoAsset } from '../../domain/types';
 import { aspectOf, Backdrop, Img, mediaUrl } from './Media';
@@ -242,7 +243,7 @@ function StoryPlayer({ id, title, active }: { id: string; title: string; active:
   const [idle, setIdle] = useState(false);
   const idleTimer = useRef(0);
   const base = `/media/historias/${id}`;
-  const src = `${base}/master.m3u8`;
+  const src = medio(`${base}/master.m3u8`);
 
   // Al salir de la página, el video se pausa (sin reiniciarse).
   useEffect(() => {
