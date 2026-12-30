@@ -423,3 +423,27 @@
   .map-loading, .globe-stage { transition-duration: 0.9s !important; }
   .map-screen.is-arriving .globe-stage > * { animation-duration: 1.6s !important; }
 }
+
+/* ───────── Créditos del mapa (ver MapCredits) ─────────
+   Una línea pequeña abajo a la izquierda: en el planeta, bajo el título; en la costa, encima de los filtros. */
+.map-credits {
+  position: absolute; z-index: 6; left: var(--gutter); bottom: max(6px, env(safe-area-inset-bottom)); padding: 8px 0; border: 0; background: none;
+  font: 500 11px/1.2 var(--sans); letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.82); text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75);
+  cursor: pointer; animation: rise 0.6s var(--ease) 0.4s both;
+}
+.map-credits:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.map-screen.is-map .map-credits { bottom: 62px; }
+/* El toque, más grande que la letra. */
+.map-credits::before { content: ''; position: absolute; inset: -11px -8px -4px; }
+@media (max-width: 1180px) {
+  .map-screen.is-map .map-credits { bottom: 106px; }
+  .globe-title { bottom: 40px; }
+}
+@media (min-width: 641px) {
+  .map-screen--embedded .map-credits { left: 76px; }
+}
+@media (max-width: 640px) {
+  .map-credits { left: 16px; }
+  .map-screen.is-map .map-credits { bottom: 94px; }
+  .map-hint { bottom: 126px; }
+}

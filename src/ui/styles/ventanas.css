@@ -19,6 +19,19 @@
 .info--card .info__logo img { display: block; width: 109.5%; max-width: none; height: auto; margin: -16.6% 0 0 -4.75%; filter: brightness(0) invert(1); }
 .info--card p:not(.eyebrow) { margin: 0; font-size: clamp(15px, 1.3vw, 17px); line-height: 1.65; color: rgba(255, 255, 255, 0.92); }
 .info--card p + p:not(.eyebrow) { margin-top: 12px; }
+/* Créditos del mapa: qué es a la izquierda y de quién a la derecha. */
+.info--credits h3 { margin: 22px 0 10px; font: 600 italic 20px/1.2 var(--serif); }
+.credits { margin: 0; display: grid; gap: 9px; font-size: 14px; line-height: 1.5; }
+.credits > div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; }
+.credits dt { color: rgba(255, 255, 255, 0.66); }
+.credits dd { margin: 0; }
+.credits a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(232, 187, 82, 0.7); }
+.credits a:hover { color: var(--gold); }
+.info--credits p.credits__note:not(.eyebrow) { margin-top: 12px; font-size: 13px; color: rgba(255, 255, 255, 0.66); }
+@media (max-width: 640px) {
+  .credits { gap: 12px; }
+  .credits > div { grid-template-columns: 1fr; gap: 1px; }
+}
 .info--poster { width: min(560px, calc(100vw - 20px)); }
 .info--poster .info__body { max-height: calc(100dvh - 24px); overflow-y: auto; border-radius: 14px; background: #f6f3ea; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55); overscroll-behavior: contain; }
 .info--poster img { display: block; width: 100%; height: auto; }

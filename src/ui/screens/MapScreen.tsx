@@ -13,6 +13,7 @@ import Shop from './Shop';
 import StoryForm from './StoryForm';
 import StoryCard from '../components/StoryCard';
 import { Coach, type CoachStep } from '../components/Coach';
+import { MapCredits } from '../components/MapCredits';
 import { createGlobe, type GlobeHandle } from '../components/map/GlobeScene';
 import { createFlatGlobe } from '../components/map/FlatGlobe';
 import { DIVE } from '../components/map/dive';
@@ -456,6 +457,9 @@ export default function MapScreen({ embedded = false, active = true, onBack }: {
           </>
         }
       />
+
+      {/* De dónde salen los datos del mapa. Con una ficha abierta se quita: va en el mismo lado. */}
+      {(phase === 'globe' || onMap) && !place && !spot && <MapCredits />}
 
       {/* Una historia: su ficha flota encima de su figurita. */}
       {onMap && spot?.tale && !place && <StoryCard key={spot.id} spot={{ ...spot, tale: spot.tale }} track={trackTale} onClose={closeSpot} />}
