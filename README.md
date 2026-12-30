@@ -19,7 +19,7 @@ npm run dev     # http://localhost:5173
 npm run build   # verificación de tipos + build de producción en dist/
 ```
 
-Despliegue: Vercel (configuración en `vercel.json`). `vercel` crea un despliegue de vista
+Despliegue: en migración a Cloudflare (ver `docs/cloudflare.md`). Hasta ahora, Vercel (`vercel.json`). `vercel` crea un despliegue de vista
 previa y `vercel --prod` publica a producción.
 
 **Lanzado el 17/11/2026:** el sitio completo se ve en todos los dominios y sin clave (solo `/admin` tiene la

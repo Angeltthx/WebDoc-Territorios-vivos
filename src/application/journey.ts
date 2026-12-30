@@ -209,7 +209,7 @@ export function useScrollJourney(scroller: RefObject<HTMLElement | null>) {
         // Sin prisa: el desplazamiento (el dedo) va primero; las páginas se actualizan cuando haya tiempo.
         startTransition(() => setActive(i));
         window.history.replaceState(null, '', BASE + pathFor(i));
-        countPage(pathFor(i), { vercel: true });
+        countPage(pathFor(i));
       }
       if (!HAS_SCROLLEND) {
         window.clearTimeout(idle);

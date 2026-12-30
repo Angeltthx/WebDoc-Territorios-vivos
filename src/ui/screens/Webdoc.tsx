@@ -1,3 +1,4 @@
+import { medio } from '../../content/medios';
 import { Suspense, lazy, memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { getStation, transitions } from '../../content/journey';
 import { pages, type PageSpec, type Tabs } from '../../content/pages';
@@ -317,7 +318,7 @@ function Welcome({ playing, muted, unmute, onStart }: { playing: boolean; muted:
         <video
           ref={ref}
           className="backdrop__video"
-          src={`/media/transiciones/intro-${small ? 720 : 1080}.mp4?v=${TRANSITIONS_VERSION}`}
+          src={medio(`/media/transiciones/intro-${small ? 720 : 1080}.mp4?v=${TRANSITIONS_VERSION}`)}
           poster={poster}
           autoPlay
           muted
@@ -454,7 +455,7 @@ function TransitionVideo({ id, playing, near, shade, fit = 'cover' }: {
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const small = useMemo(() => matches(TABLET), []);
-  const sound = `/media/transiciones/${id}-audio.m4a?v=${TRANSITIONS_VERSION}`;
+  const sound = medio(`/media/transiciones/${id}-audio.m4a?v=${TRANSITIONS_VERSION}`);
   // El video no pudo arrancar solo (el iPhone sin ningún toque en la visita): se avisa que un toque lo arranca.
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
@@ -511,7 +512,7 @@ function TransitionVideo({ id, playing, near, shade, fit = 'cover' }: {
       <video
         ref={ref}
         className="backdrop__video"
-        src={`/media/transiciones/${id}-${small ? 720 : 1080}.mp4?v=${TRANSITIONS_VERSION}`}
+        src={medio(`/media/transiciones/${id}-${small ? 720 : 1080}.mp4?v=${TRANSITIONS_VERSION}`)}
         poster={poster}
         muted
         loop

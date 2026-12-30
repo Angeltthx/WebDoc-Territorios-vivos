@@ -4,8 +4,8 @@
 //        Aprobar pide coordenadas dentro del Chocó (sin ellas no sale en el mapa) y deja corregir título, relato y tipo.
 //        Borrar la elimina del todo, con sus archivos (por ejemplo, si quien la contó pide retirarla).
 
-import { del } from '@vercel/blob';
 import { isAdmin, noSession } from '../_lib/admin.js';
+import { borrar } from '../_lib/archivos.js';
 import { type Historia, sql } from '../_lib/db.js';
 import { clean, json, signed } from '../_lib/util.js';
 
@@ -25,7 +25,7 @@ export async function GET(request: Request) {
     select id, creada, estado, titulo, relato, cuando, tipo, municipio, lugar, lat, lon, autor, contacto, archivos, revisada, nota
     from historias where estado = ${estado} order by creada desc limit 200`) as Historia[];
   const conteo = (await db`select estado, count(*)::int as n from historias group by estado`) as Conteo[];
-  const historias = await Promise.all(rows.map(async (h) => ({ ...h, archivos: await signed(h.archivos) })));
+  const historias = rows.map((h) => ({ ...h, archivos: signed(h.archivos) }));
   return json({ historias, conteo: Object.fromEntries(conteo.map((r) => [r.estado, r.n])) });
 }
 
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     return json({ ok: true });
   }
   if (body.accion === 'borrar') {
-    if (h.archivos.length) await del(h.archivos.map((a) => a.pathname));
+    if (h.archivos.length) await borrar(h.archivos.map((a) => a.pathname));
     await db`delete from historias where id = ${id}::uuid`;
     return json({ ok: true });
   }

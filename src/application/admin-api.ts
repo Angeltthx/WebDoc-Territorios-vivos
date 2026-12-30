@@ -1,6 +1,8 @@
 // El panel del equipo contra la API (ver api/admin). La sesión va en una galleta que el navegador manda solo; las
 // acciones llevan además el encabezado `x-admin` (lo pide el servidor).
 
+import { upload } from './upload';
+
 export class AdminError extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
@@ -145,18 +147,12 @@ export const guardarProducto = (body: Record<string, unknown>) => call<{ ok: tru
 export const crearProducto = (body: Record<string, unknown>) => call<{ ok: true; sku: string }>('productos', { body: { ...body, accion: 'crear' } });
 export const editarProducto = (body: Record<string, unknown>) => call<{ ok: true; sku: string }>('productos', { body: { ...body, accion: 'editar' } });
 
-/** Sube una foto de producto directo al almacén (con permiso de /api/admin/subir). `onProgress` va de 0 a 1. */
+/** Sube una foto de producto al almacén (por /api/admin/subir). `onProgress` va de 0 a 1. */
 export async function subirFoto(file: File, folder: string, onProgress: (p: number) => void): Promise<FotoProducto> {
-  const { upload } = await import('@vercel/blob/client');
   const safe = file.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '-').slice(-60) || 'foto';
   try {
-    const blob = await upload(`productos/${folder}/${safe}`, file, {
-      access: 'private',
-      handleUploadUrl: '/api/admin/subir',
-      contentType: file.type || undefined,
-      onUploadProgress: (e) => onProgress(e.percentage / 100),
-    });
-    return { pathname: blob.pathname, alt: '', url: URL.createObjectURL(file) };
+    const pathname = await upload('/api/admin/subir', `productos/${folder}/${safe}`, file, onProgress, { 'x-admin': '1' });
+    return { pathname, alt: '', url: URL.createObjectURL(file) };
   } catch (e) {
     throw new AdminError(e instanceof Error ? e.message : 'No se pudo subir la foto.', 0);
   }
